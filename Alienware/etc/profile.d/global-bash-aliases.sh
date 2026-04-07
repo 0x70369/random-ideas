@@ -8,13 +8,16 @@
 
 file="/etc/bash.bash_aliases"
 
-[ -f "$file" ] && [ -r "$file" ] && [ -s "$file" ] || return
-# -f checks if $file exists and it's a regular file;
-# -r checks if $file is readable;
-# -s checks if $file isn't empty;
-
-# shellcheck source=/etc/bash.bash_aliases
-if ! . "$file"; then
+if [ -f "$file" ] && [ -r "$file" ] && [ -s "$file" ]; then
+    # shellcheck source=/etc/bash.bash_aliases
+    if ! . "$file"; then
+        printf 'Failed to load: %s\n' "$file" >&2
+        return
+    fi
+else
     printf 'Failed to load: %s\n' "$file" >&2
     return
 fi
+# -f checks if $file exists and it's a regular file;
+# -r checks if $file is readable;
+# -s checks if $file isn't empty;
