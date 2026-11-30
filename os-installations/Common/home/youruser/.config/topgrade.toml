@@ -40,3 +40,4 @@ use_sudo = true
 "1. Flatpak user" = "flatpak uninstall --user --unused --noninteractive"
 "2. Flatpak system" = """\
     sudo flatpak uninstall --system --unused --noninteractive"""
+"3. Sync disks" = "sudo sync"

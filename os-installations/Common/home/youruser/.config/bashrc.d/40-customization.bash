@@ -28,4 +28,4 @@ shopt -s histappend
 HISTCONTROL=ignorespace:erasedups
 HISTSIZE=666
 HISTFILESIZE=3690
-HISTTIMEFORMAT="%A, %d/%m/%Y %T: "
+HISTTIMEFORMAT="%A, %Y-%m-%d %T: "

@@ -15,7 +15,7 @@ extract() {
             *.rar) unar "${archive}" ;;
             *.xz) unxz -vv "${archive}" ;;
             *.Z) uncompress -v "${archive}" ;;
-            *.zip) unzip "${archive}" ;;
+            *.zip) unzip -v "${archive}" ;;
             *.zst) unzstd -v "${archive}" ;;
             *) printf "Don't know how to extract '%s'\n" "${archive}" >&2 ;;
         esac
@@ -31,17 +31,17 @@ findtext() {
 
 # Copy/move, then go to the destination if it's a directory
 cpgo() {
-    cp -- "$1" "$2" || return
+    cp -v -- "$1" "$2" || return
     [[ ! -d $2 ]] || builtin cd -- "$2" || return
 }
 mvgo() {
-    mv -- "$1" "$2" || return
+    mv -v -- "$1" "$2" || return
     [[ ! -d $2 ]] || builtin cd -- "$2" || return
 }
 
 # Create and go to the directory
 mkdirgo() {
-    mkdir -p -- "$1" && builtin cd -- "$1" || return
+    mkdir -vp -- "$1" && builtin cd -- "$1" || return
 }
 
 # Goes up a number of directories (goup 4); one if none is given
