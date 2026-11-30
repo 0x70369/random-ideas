@@ -58,12 +58,12 @@ warning_threshold = 30
 # Theme
 # https://docs.noctalia.dev/noctalia/theming/
 #
-# Dracula matches the palette of the Umbriel config. For the full ML4W behaviour
+# Nord matches the palette of the Umbriel config. For the full ML4W behaviour
 # (colors taken from the wallpaper), use: source = "wallpaper". The compositor's
 # border colors don't follow it by themselves.
 
 [theme]
-builtin = "Dracula"
+builtin = "Nord"
 
 # ==============================================================================
 # Bar

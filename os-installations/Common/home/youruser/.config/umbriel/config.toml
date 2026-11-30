@@ -8,6 +8,11 @@
 [include]
 files = ["keyboard.toml"]
 
+# Qt/KDE apps take their style and colors from qt6ct (qt6ct-kde).
+# https://docs.noctalia.dev/umbriel/configuration/
+[environment]
+QT_QPA_PLATFORMTHEME = "qt6ct"
+
 # ==============================================================================
 # Animations
 # https://docs.noctalia.dev/umbriel/animation/
@@ -58,7 +63,8 @@ curve = "menu_decel"
 # https://docs.noctalia.dev/umbriel/appearance/
 #
 # ML4W geometry (3 px border, 10 px rounding and gaps, strong blur, wide soft
-# shadow without offset) with the Dracula palette: https://draculatheme.com/spec
+# shadow without offset) with the Nord palette:
+# https://www.nordtheme.com/docs/colors-and-palettes
 
 [appearance]
 border_width = 3
@@ -78,36 +84,36 @@ height = 32
 max_tabs = 6
 
 [colors]
-accent_primary = "#BD93F9FF"
-accent_secondary = "#8BE9FDFF"
-backdrop = "#282A36FF"
-background = "#282A36FF"
-error = "#FF5555FF"
-insert_hint = "#50FA7B80"
+accent_primary = "#88C0D0FF"
+accent_secondary = "#81A1C1FF"
+backdrop = "#2E3440FF"
+background = "#2E3440FF"
+error = "#BF616AFF"
+insert_hint = "#A3BE8C80"
 shadow = "#00000066"
-text_muted = "#6272A4FF"
-text_primary = "#F8F8F2FF"
-warning = "#FFB86CFF"
+text_muted = "#4C566AFF"
+text_primary = "#D8DEE9FF"
+warning = "#EBCB8BFF"
 
 [colors.border]
-focused = "#BD93F9FF"
-outer = "#21222CFF"
-unfocused = "#44475AFF"
+focused = "#88C0D0FF"
+outer = "#2E3440FF"
+unfocused = "#434C5EFF"
 
 [colors.overview]
-background_tint = "#282A36B0"
-badge = "#FF79C6FF"
-workspace_background = "#44475A66"
+background_tint = "#2E3440B0"
+badge = "#B48EADFF"
+workspace_background = "#434C5E66"
 
 [colors.tab_bar]
-active = "#BD93F9FF"
-active_text = "#282A36FF"
-active_unfocused = "#44475AFF"
-active_unfocused_text = "#F8F8F2FF"
-background = "#21222CFF"
-text = "#6272A4FF"
-urgent = "#FF5555FF"
-urgent_text = "#F8F8F2FF"
+active = "#88C0D0FF"
+active_text = "#2E3440FF"
+active_unfocused = "#434C5EFF"
+active_unfocused_text = "#D8DEE9FF"
+background = "#2E3440FF"
+text = "#81A1C1FF"
+urgent = "#BF616AFF"
+urgent_text = "#ECEFF4FF"
 
 # ==============================================================================
 # Events and general
@@ -139,7 +145,7 @@ theme = "Bibata-Modern-Ice" # The theme's folder name in /usr/share/icons
 
 [input.touchpad]
 accel_profile = "adaptive"
-click_method = "clickfinger"
+click_method = "button_areas"
 disable_while_typing = true
 natural_scroll = true
 scroll_factor = 1.5
@@ -156,6 +162,10 @@ sensitivity = 0.5
 [keybinds]
 
 # Applications
+# Default browser; set it with:
+#   xdg-settings set default-web-browser <app>.desktop
+# gtk-launch starts a desktop entry by name; sh -c runs the substitution.
+"Mod+B" = { action = "spawn sh -c 'gtk-launch \"$(xdg-settings get default-web-browser)\"'", repeat = false }
 "Mod+E" = { action = "spawn xdg-open \"$HOME\"", repeat = false }
 "Mod+Return" = { action = "spawn alacritty", repeat = false }
 "Mod+Shift+E" = { action = "spawn alacritty -e yazi", repeat = false }
@@ -175,8 +185,8 @@ sensitivity = 0.5
 "Mod+Shift+WheelDown" = "column-move-right"
 "Mod+Shift+WheelUp" = "column-move-left"
 
-# Floating (stacking) layout. Mod+Shift+F switches the workspace between
-# floating and tiling; the others only act on floating windows.
+# Floating (stacking) layout; these only act on floating windows. Fn+F6
+# cycles the workspace layout (see the special keys).
 "Mod+N" = { action = "window-minimize", repeat = false }
 "Mod+Ctrl+C" = { action = "window-center", repeat = false }
 "Mod+Ctrl+Down" = { action = "window-set-region bottom", repeat = false }
@@ -184,7 +194,6 @@ sensitivity = 0.5
 "Mod+Ctrl+N" = { action = "window-restore-minimized", repeat = false }
 "Mod+Ctrl+Right" = { action = "window-set-region right", repeat = false }
 "Mod+Ctrl+Up" = { action = "window-clear-region", repeat = false }
-"Mod+Shift+F" = { action = "workspace-set-layout toggle stacking scrolling", repeat = false }
 
 # Scratchpad
 "Mod+Space" = "scratchpad-toggle"
@@ -221,8 +230,8 @@ sensitivity = 0.5
 "XF86Macro1" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false } # Fn+F2
 "XF86Macro2" = { action = "overview-toggle", repeat = false } # Fn+F3
 "XF86Macro3" = { action = "spawn noctalia msg panel-toggle clipboard", repeat = false } # Fn+F4
-"XF86Macro4" = { action = "spawn noctalia msg media previous", allow_when_locked = true, repeat = false } # Fn+F5
-"XF86Macro5" = { action = "spawn noctalia msg media next", allow_when_locked = true, repeat = false } # Fn+F6
+"XF86Macro4" = { action = "cheatsheet-toggle", repeat = false } # Fn+F5
+"XF86Macro5" = { action = "workspace-set-layout toggle stacking scrolling dwindle", repeat = false } # Fn+F6
 "XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down", allow_when_locked = true, repeat = true } # Fn+F10
 "XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up", allow_when_locked = true, repeat = true } # Fn+F11
 "XF86PerformanceMode" = { action = "spawn noctalia msg power-cycle", repeat = false } # Fn+F1
@@ -262,8 +271,8 @@ sensitivity = 0.5
 "Mod+7" = "workspace-switch 7"
 "Mod+8" = "workspace-switch 8"
 "Mod+9" = "workspace-switch 9"
-"Mod+PageDown" = "workspace-next"
-"Mod+PageUp" = "workspace-previous"
+"Mod+Page_Down" = "workspace-next"
+"Mod+Page_Up" = "workspace-previous"
 "Mod+Shift+1" = "window-move-to-workspace 1"
 "Mod+Shift+2" = "window-move-to-workspace 2"
 "Mod+Shift+3" = "window-move-to-workspace 3"
@@ -289,9 +298,10 @@ match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|
 # Layout
 # https://docs.noctalia.dev/umbriel/layout/
 #
-# Tiling ("scrolling") by default; Mod+Shift+F turns a workspace into
-# traditional floating windows ("stacking"), with title bars (see the window
-# rules), edge snapping and Mod+Ctrl+arrows.
+# Tiling ("scrolling") by default. Fn+F6 cycles a workspace through
+# traditional floating windows ("stacking", with title bars, see the window
+# rules, edge snapping and Mod+Ctrl+arrows), "scrolling" and "dwindle" (each
+# new window splits the focused one in two).
 
 [layout]
 extent_presets = [0.333, 0.5, 0.667]
@@ -503,8 +513,8 @@ default_focused = false
 default_pinned = true
 default_position = { x = 0, y = 0, anchor = "bottom_right" }
 
-# Dracula scratchpad accent.
+# Nord scratchpad accent (Aurora orange, nord12).
 [[window_rule]]
 match.is_scratchpad = true
-border_color_focused = "#FFB86CFF"
-border_color_unfocused = "#6272A4FF"
+border_color_focused = "#D08770FF"
+border_color_unfocused = "#4C566AFF"
