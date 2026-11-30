@@ -146,7 +146,8 @@ alias which-filetype="xdg-mime query filetype"
 alias c='clear'
 alias e='exit'
 
-# Alias for accessing the Arch Wiki offline in a terminal (suggestion by Mental Outlaw: https://www.youtube.com/watch?v=Dg2Lek-xN70&t=324s)
+# Alias for accessing the Arch Wiki offline in a terminal 
+# Suggestion by Mental Outlaw: https://www.youtube.com/watch?v=Dg2Lek-xN70&t=324s
 # Requires the "wikiman" and "arch-wiki-docs" packages
 if command_exists wikiman; then
     alias archwiki="wikiman -s arch"

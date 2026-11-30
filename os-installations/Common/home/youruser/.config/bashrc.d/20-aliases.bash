@@ -11,7 +11,6 @@ alias vim="nvim"
 # -----------------------------------------------------
 # Save the history, then replace the shell with a new one (nothing loads twice)
 alias reload-bash="history -a; clear; exec bash"
-alias edit-alias="nano ~/.config/bashrc.d/20-aliases.bash"
 
 # -----------------------------------------------------
 # Applications
@@ -19,15 +18,12 @@ alias edit-alias="nano ~/.config/bashrc.d/20-aliases.bash"
 # yt-dlp (the other options, and the output folder, are in
 # ~/.config/yt-dlp/config)
 alias yt-dlp="yt-dlp --check-formats -f -"
-alias ytdlp-audio="yt-dlp --extract-audio --audio-format flac"
+alias ytdlp-audio="yt-dlp --extract-audio --audio-format bestaudio*"
 
 ## https://github.com/Matoking/protontricks#flatpak-recommended
 alias protontricks="flatpak run com.github.Matoking.protontricks"
 alias protontricks-launch="flatpak run --command=protontricks-launch \
     com.github.Matoking.protontricks"
-
-## https://wiki.archlinux.org/title/KDE#From_the_console
-alias launch-plasma="/lib/plasma-dbus-run-session-if-needed startplasma-wayland"
 
 # -----------------------------------------------------
 # USB flash drives (exfatprogs)
