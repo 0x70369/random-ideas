@@ -1,0 +1,24 @@
+# Workspace switch with depth, instead of Umbriel's sideways slide: switching
+# to a higher index flies into the screen, to a lower index back out.
+#
+# How it works: config.toml includes this file, which defines the animation
+# preset "workspace_depth", and selects it in [animation.workspaces] with
+# style = "reveal". In reveal mode both workspaces stay in place and the
+# shader (shader.glsl, path relative to this file) draws each frame from the
+# outgoing and incoming scenes.
+#
+# Use:
+#   - tune the depth: NEAR_SCALE and FAR_SCALE at the top of shader.glsl;
+#   - tune the timing: duration_ms and curve in config.toml's
+#     [animation.workspaces];
+#   - go back to the slide: remove style and effect from that table (the
+#     include can stay);
+#   - apply changes: umbriel config validate; umbriel msg config-reload
+# A shader that fails to load is reported by `umbriel config validate`, and
+# Umbriel falls back to the slide, so a broken edit can't break the session.
+#
+# https://docs.noctalia.dev/umbriel/animation/#workspace-reveal
+# https://docs.noctalia.dev/umbriel/effects/
+[effects.preset.workspace_depth]
+kind = "animation"
+shader = "shader.glsl"

@@ -4,9 +4,10 @@
 # Reference: https://docs.noctalia.dev/umbriel/
 
 # The keyboard differs per machine, so it lives in keyboard.toml next to this
-# file. https://docs.noctalia.dev/umbriel/configuration/
+# file; the workspace switch effect has its own folder.
+# https://docs.noctalia.dev/umbriel/configuration/
 [include]
-files = ["keyboard.toml"]
+files = ["keyboard.toml", "effects/workspace_depth/effect.toml"]
 
 # Qt/KDE apps take their style and colors from qt6ct (qt6ct-kde).
 # https://docs.noctalia.dev/umbriel/configuration/
@@ -54,7 +55,14 @@ duration_ms = 160
 curve = "md3_accel"
 scale = 0.60
 
+# Workspace switch with depth instead of a sideways slide: a higher index flies
+# into the screen, a lower one back out. style = "reveal" hands both scenes to
+# the "workspace_depth" preset (included above); how it works and how to tune
+# it are in effects/workspace_depth/effect.toml. Remove style and effect to go
+# back to the slide.
 [animation.workspaces]
+style = "reveal"
+effect = "workspace_depth"
 duration_ms = 300
 curve = "menu_decel"
 
@@ -141,7 +149,7 @@ window_drag_toggle = "floating"
 
 [input.cursor]
 size = 32
-theme = "Bibata-Modern-Ice" # The theme's folder name in /usr/share/icons
+theme = "Bibata-Modern-Ice" # The theme's folder name in /usr/share/icons or ~/.local/share/icons
 
 [input.touchpad]
 accel_profile = "adaptive"
@@ -298,18 +306,21 @@ match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|
 # Layout
 # https://docs.noctalia.dev/umbriel/layout/
 #
-# Tiling ("scrolling") by default. Fn+F6 cycles a workspace through
-# traditional floating windows ("stacking", with title bars, see the window
-# rules, edge snapping and Mod+Ctrl+arrows), "scrolling" and "dwindle" (each
-# new window splits the focused one in two).
+# Traditional floating windows ("stacking") by default, with title bars and a
+# 2/3 size (see the window rules), edge snapping and Mod+Ctrl+arrows. Fn+F6
+# cycles a workspace through "stacking", "scrolling" and "dwindle" (each new
+# window splits the focused one in two).
 
 [layout]
+mode = "stacking"
 extent_presets = [0.333, 0.5, 0.667]
 gap = 10
 
 [layout.scrolling]
 center_focused = "on_overflow"
-default_extent_fraction = 0.5
+# New windows open 2/3 wide. Keep it equal to one of extent_presets, so that
+# Mod+R / Mod+Shift+R cycle from the default size.
+default_extent_fraction = 0.667
 
 [layout.tabs]
 middle_click_closes = true
@@ -399,6 +410,13 @@ opacity = 1.0
 match.layout = "stacking"
 title_bar = "on"
 title_bar_buttons = ["minimize", "maximize", "close"]
+
+# Floating layout: new windows open at 2/3 of the usable area (centered by
+# Umbriel). Dialogs keep the size the application asks for.
+[[window_rule]]
+match.layout = "stacking"
+match.is_dialog = false
+default_floating_size = { width = 0.667, height = 0.667 }
 
 # Workspace 9 for unmatched tiled applications; the rules below override it.
 [[window_rule]]
