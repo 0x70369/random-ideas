@@ -15,7 +15,8 @@
 # https://docs.noctalia.dev/noctalia/configuration/
 
 [shell]
-font_family = "JetBrainsMono Nerd Font"
+# Interface font; terminals and code editors use JetBrainsMono Nerd Font.
+font_family = "Hack Nerd Font"
 # Without Plasma there is no polkit agent; Noctalia provides one.
 polkit_agent = true
 # Already the default; kept explicit for privacy.
@@ -170,6 +171,9 @@ show_label = true
 
 [widget.volume.actions]
 middle = "volume-mute"
+# Same 2% step as the volume keys in Umbriel (the default is 5%).
+scroll_down = "volume-down 2%"
+scroll_up = "volume-up 2%"
 
 # ==============================================================================
 # Wallpaper

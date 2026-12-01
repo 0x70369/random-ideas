@@ -14,7 +14,12 @@ case ${info} in
     *) ;;
 esac
 
+# "up" can come before DNS works, so retry every error (a failed DNS lookup is
+# not a "transient" error for --retry alone) for about two minutes. On failure
+# the current time zone stays; set one by hand once so there is always one:
+#   timedatectl set-timezone Europe/Paris
 # shellcheck disable=SC2016  # ${tz} is expanded by the inner sh
 systemd-run --quiet --no-block --collect --unit=nm-timezone sh -c \
-    'tz=$(curl -sS --fail --max-time 60 https://ipapi.co/timezone) &&
+    'tz=$(curl -sS --fail --max-time 20 --retry 6 --retry-all-errors \
+    --retry-delay 10 https://ipapi.co/timezone) &&
     timedatectl set-timezone "${tz}"' 2>/dev/null || :
