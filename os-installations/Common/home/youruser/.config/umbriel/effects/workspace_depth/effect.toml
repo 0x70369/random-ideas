@@ -1,5 +1,6 @@
-# Workspace switch with depth, instead of Umbriel's sideways slide: switching
-# to a higher index flies into the screen, to a lower index back out.
+# Workspace switch as a camera flight, instead of Umbriel's sideways slide:
+# the workspaces are glass panes in a row, and the camera flies through the
+# old one to the new one (forward for a higher index, backward for a lower).
 #
 # How it works: config.toml includes this file, which defines the animation
 # preset "workspace_depth", and selects it in [animation.workspaces] with
@@ -8,7 +9,8 @@
 # outgoing and incoming scenes.
 #
 # Use:
-#   - tune the depth: NEAR_SCALE and FAR_SCALE at the top of shader.glsl;
+#   - tune the look: the constants at the top of shader.glsl (distance
+#     between panes, when the glass clears, refraction, colour split, sheen);
 #   - tune the timing: duration_ms and curve in config.toml's
 #     [animation.workspaces];
 #   - go back to the slide: remove style and effect from that table (the

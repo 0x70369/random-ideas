@@ -55,16 +55,18 @@ duration_ms = 160
 curve = "md3_accel"
 scale = 0.60
 
-# Workspace switch with depth instead of a sideways slide: a higher index flies
-# into the screen, a lower one back out. style = "reveal" hands both scenes to
-# the "workspace_depth" preset (included above); how it works and how to tune
-# it are in effects/workspace_depth/effect.toml. Remove style and effect to go
-# back to the slide.
+# Workspace switch as a camera flight through glass panes instead of a
+# sideways slide: a higher index flies forward, a lower one backward.
+# style = "reveal" hands both scenes to the "workspace_depth" preset (included
+# above); how it works and how to tune it are in
+# effects/workspace_depth/effect.toml. Remove style and effect to go back to
+# the slide. The curve eases in and out, like a camera that accelerates and
+# brakes.
 [animation.workspaces]
 style = "reveal"
 effect = "workspace_depth"
-duration_ms = 300
-curve = "menu_decel"
+duration_ms = 666 # 40 frames at 60 Hz
+curve = "easeinoutsine"
 
 # ==============================================================================
 # Appearance
@@ -86,8 +88,13 @@ offset_x = 0
 offset_y = 0
 softness = 30
 
+# Interface font, as in Noctalia; terminals and code editors use
+# JetBrainsMono Nerd Font. Title bars only show in the stacking layout.
+[appearance.title_bar]
+font = "Hack Nerd Font 10"
+
 [appearance.tab_bar]
-font = "JetBrainsMono Nerd Font 10"
+font = "Hack Nerd Font 10"
 height = 32
 max_tabs = 6
 
@@ -234,14 +241,14 @@ sensitivity = 0.5
 # stay with systemd-logind.
 "Pause" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false } # Fn+End
 "Print" = { action = "spawn noctalia msg screenshot-region", repeat = false } # Fn+Home
-"XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down", allow_when_locked = true, repeat = true }
+"XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down 2%", allow_when_locked = true, repeat = true }
 "XF86AudioMicMute" = { action = "spawn noctalia msg mic-mute", allow_when_locked = true, repeat = false }
 "XF86AudioMute" = { action = "spawn noctalia msg volume-mute", allow_when_locked = true, repeat = false }
 "XF86AudioNext" = { action = "spawn noctalia msg media next", allow_when_locked = true, repeat = false }
 "XF86AudioPause" = { action = "spawn noctalia msg media pause", allow_when_locked = true, repeat = false }
 "XF86AudioPlay" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false }
 "XF86AudioPrev" = { action = "spawn noctalia msg media previous", allow_when_locked = true, repeat = false }
-"XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up", allow_when_locked = true, repeat = true }
+"XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up 2%", allow_when_locked = true, repeat = true }
 "XF86AudioStop" = { action = "spawn noctalia msg media stop", allow_when_locked = true, repeat = false }
 "XF86Macro1" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false } # Fn+F2
 "XF86Macro2" = { action = "overview-toggle", repeat = false } # Fn+F3
@@ -314,13 +321,12 @@ match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|
 # Layout
 # https://docs.noctalia.dev/umbriel/layout/
 #
-# Traditional floating windows ("stacking") by default, with title bars and a
-# 2/3 size (see the window rules), edge snapping and Mod+Ctrl+arrows. Fn+F6
-# cycles a workspace through "stacking", "scrolling" and "dwindle" (each new
-# window splits the focused one in two).
+# Tiling ("scrolling") by default. Fn+F6 cycles a workspace through
+# traditional floating windows ("stacking", with title bars, see the window
+# rules, edge snapping and Mod+Ctrl+arrows), "scrolling" and "dwindle" (each
+# new window splits the focused one in two).
 
 [layout]
-mode = "stacking"
 extent_presets = [0.333, 0.5, 0.667]
 gap = 10
 
@@ -419,13 +425,6 @@ match.layout = "stacking"
 title_bar = "on"
 title_bar_buttons = ["minimize", "maximize", "close"]
 
-# Floating layout: new windows open at 2/3 of the usable area (centered by
-# Umbriel). Dialogs keep the size the application asks for.
-[[window_rule]]
-match.layout = "stacking"
-match.is_dialog = false
-default_floating_size = { width = 0.667, height = 0.667 }
-
 # Workspace 9 for unmatched tiled applications; the rules below override it.
 [[window_rule]]
 match.is_floating = false
@@ -445,9 +444,13 @@ match.app_id = [
 ]
 default_workspace = 1
 
-# Workspace 2: file managers.
+# Workspace 2: file managers and file transfer (LocalSend).
 [[window_rule]]
-match.app_id = ["^dolphin$", "^org[.]kde[.]dolphin$"]
+match.app_id = [
+  "^dolphin$",
+  "^org[.]kde[.]dolphin$",
+  "^org[.]localsend[.]localsend_app$",
+]
 default_workspace = 2
 
 # Workspace 3: multimedia.
@@ -468,8 +471,10 @@ match.app_id = [
   "^com[.]rtosta[.]zapzap$",
   "^dev[.]vencord[.]Vesktop$",
   "^org[.]telegram[.]desktop$",
+  "^rocks[.]zapfast[.]ZapFast$",
   "^TelegramDesktop$",
   "^vesktop$",
+  "^zapfast$",
   "^ZapZap$",
 ]
 default_workspace = 4
