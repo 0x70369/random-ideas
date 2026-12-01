@@ -433,6 +433,7 @@ default_workspace = 9
 # Workspace 1: browsers (Helium, Brave Origin, LibreWolf, Tor Browser).
 [[window_rule]]
 match.app_id = [
+  "^helium$",
   "^helium-browser$",
   "^Helium$",
   "^brave-origin",
