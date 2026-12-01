@@ -1,7 +1,8 @@
 #!/bin/sh
 # Install or remove the Halo 4 Reflow Spartan Ops maps as symbolic links.
 # Usage: InstallHalo4Reflow.sh [install | remove]; no argument shows status.
-# Set H4 if MCC is in another Steam library.
+# Change $h4 if MCC is in another Steam library (or installed outside of Steam).
+# I installed the mod inside halo4/mods, change $mod if you use anothe location.
 set -eu
 
 steam=${HOME}/.steam/root/steamapps/common

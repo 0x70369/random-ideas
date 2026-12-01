@@ -2,6 +2,9 @@
 setlocal EnableExtensions
 :: Install or remove the Halo 4 Reflow Spartan Ops maps as symbolic links.
 :: Run as administrator: the game folder is under Program Files.
+:: Change H4 if you installed Halo 4 in a different location.
+:: I installed the mod inside halo4/mods,
+:: change MOD_DIR if you chose a different directory.
 
 :: Edit STEAM if MCC is in another Steam library.
 set "STEAM=C:\Program Files (x86)\Steam\steamapps\common"
