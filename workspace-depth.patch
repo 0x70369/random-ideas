@@ -1,0 +1,304 @@
+diff --git a/os-installations/Common/home/youruser/.config/umbriel/config.toml b/os-installations/Common/home/youruser/.config/umbriel/config.toml
+index 7139bb3..5b50099 100644
+--- a/os-installations/Common/home/youruser/.config/umbriel/config.toml
++++ b/os-installations/Common/home/youruser/.config/umbriel/config.toml
+@@ -4,9 +4,15 @@
+ # Reference: https://docs.noctalia.dev/umbriel/
+ 
+ # The keyboard differs per machine, so it lives in keyboard.toml next to this
+-# file. https://docs.noctalia.dev/umbriel/configuration/
++# file; the workspace switch effect has its own folder.
++# https://docs.noctalia.dev/umbriel/configuration/
+ [include]
+-files = ["keyboard.toml"]
++files = ["keyboard.toml", "effects/workspace_depth/effect.toml"]
++
++# Qt/KDE apps take their style and colors from qt6ct (qt6ct-kde).
++# https://docs.noctalia.dev/umbriel/configuration/
++[environment]
++QT_QPA_PLATFORMTHEME = "qt6ct"
+ 
+ # ==============================================================================
+ # Animations
+@@ -49,7 +55,14 @@ duration_ms = 160
+ curve = "md3_accel"
+ scale = 0.60
+ 
++# Workspace switch with depth instead of a sideways slide: a higher index flies
++# into the screen, a lower one back out. style = "reveal" hands both scenes to
++# the "workspace_depth" preset (included above); how it works and how to tune
++# it are in effects/workspace_depth/effect.toml. Remove style and effect to go
++# back to the slide.
+ [animation.workspaces]
++style = "reveal"
++effect = "workspace_depth"
+ duration_ms = 300
+ curve = "menu_decel"
+ 
+@@ -58,7 +71,8 @@ curve = "menu_decel"
+ # https://docs.noctalia.dev/umbriel/appearance/
+ #
+ # ML4W geometry (3 px border, 10 px rounding and gaps, strong blur, wide soft
+-# shadow without offset) with the Dracula palette: https://draculatheme.com/spec
++# shadow without offset) with the Nord palette:
++# https://www.nordtheme.com/docs/colors-and-palettes
+ 
+ [appearance]
+ border_width = 3
+@@ -78,36 +92,36 @@ height = 32
+ max_tabs = 6
+ 
+ [colors]
+-accent_primary = "#BD93F9FF"
+-accent_secondary = "#8BE9FDFF"
+-backdrop = "#282A36FF"
+-background = "#282A36FF"
+-error = "#FF5555FF"
+-insert_hint = "#50FA7B80"
++accent_primary = "#88C0D0FF"
++accent_secondary = "#81A1C1FF"
++backdrop = "#2E3440FF"
++background = "#2E3440FF"
++error = "#BF616AFF"
++insert_hint = "#A3BE8C80"
+ shadow = "#00000066"
+-text_muted = "#6272A4FF"
+-text_primary = "#F8F8F2FF"
+-warning = "#FFB86CFF"
++text_muted = "#4C566AFF"
++text_primary = "#D8DEE9FF"
++warning = "#EBCB8BFF"
+ 
+ [colors.border]
+-focused = "#BD93F9FF"
+-outer = "#21222CFF"
+-unfocused = "#44475AFF"
++focused = "#88C0D0FF"
++outer = "#2E3440FF"
++unfocused = "#434C5EFF"
+ 
+ [colors.overview]
+-background_tint = "#282A36B0"
+-badge = "#FF79C6FF"
+-workspace_background = "#44475A66"
++background_tint = "#2E3440B0"
++badge = "#B48EADFF"
++workspace_background = "#434C5E66"
+ 
+ [colors.tab_bar]
+-active = "#BD93F9FF"
+-active_text = "#282A36FF"
+-active_unfocused = "#44475AFF"
+-active_unfocused_text = "#F8F8F2FF"
+-background = "#21222CFF"
+-text = "#6272A4FF"
+-urgent = "#FF5555FF"
+-urgent_text = "#F8F8F2FF"
++active = "#88C0D0FF"
++active_text = "#2E3440FF"
++active_unfocused = "#434C5EFF"
++active_unfocused_text = "#D8DEE9FF"
++background = "#2E3440FF"
++text = "#81A1C1FF"
++urgent = "#BF616AFF"
++urgent_text = "#ECEFF4FF"
+ 
+ # ==============================================================================
+ # Events and general
+@@ -139,7 +153,7 @@ theme = "Bibata-Modern-Ice" # The theme's folder name in /usr/share/icons
+ 
+ [input.touchpad]
+ accel_profile = "adaptive"
+-click_method = "clickfinger"
++click_method = "button_areas"
+ disable_while_typing = true
+ natural_scroll = true
+ scroll_factor = 1.5
+@@ -156,6 +170,10 @@ sensitivity = 0.5
+ [keybinds]
+ 
+ # Applications
++# Default browser; set it with:
++#   xdg-settings set default-web-browser <app>.desktop
++# gtk-launch starts a desktop entry by name; sh -c runs the substitution.
++"Mod+B" = { action = "spawn sh -c 'gtk-launch \"$(xdg-settings get default-web-browser)\"'", repeat = false }
+ "Mod+E" = { action = "spawn xdg-open \"$HOME\"", repeat = false }
+ "Mod+Return" = { action = "spawn alacritty", repeat = false }
+ "Mod+Shift+E" = { action = "spawn alacritty -e yazi", repeat = false }
+@@ -175,8 +193,8 @@ sensitivity = 0.5
+ "Mod+Shift+WheelDown" = "column-move-right"
+ "Mod+Shift+WheelUp" = "column-move-left"
+ 
+-# Floating (stacking) layout. Mod+Shift+F switches the workspace between
+-# floating and tiling; the others only act on floating windows.
++# Floating (stacking) layout; these only act on floating windows. Fn+F6
++# cycles the workspace layout (see the special keys).
+ "Mod+N" = { action = "window-minimize", repeat = false }
+ "Mod+Ctrl+C" = { action = "window-center", repeat = false }
+ "Mod+Ctrl+Down" = { action = "window-set-region bottom", repeat = false }
+@@ -184,7 +202,6 @@ sensitivity = 0.5
+ "Mod+Ctrl+N" = { action = "window-restore-minimized", repeat = false }
+ "Mod+Ctrl+Right" = { action = "window-set-region right", repeat = false }
+ "Mod+Ctrl+Up" = { action = "window-clear-region", repeat = false }
+-"Mod+Shift+F" = { action = "workspace-set-layout toggle stacking scrolling", repeat = false }
+ 
+ # Scratchpad
+ "Mod+Space" = "scratchpad-toggle"
+@@ -221,8 +238,8 @@ sensitivity = 0.5
+ "XF86Macro1" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false } # Fn+F2
+ "XF86Macro2" = { action = "overview-toggle", repeat = false } # Fn+F3
+ "XF86Macro3" = { action = "spawn noctalia msg panel-toggle clipboard", repeat = false } # Fn+F4
+-"XF86Macro4" = { action = "spawn noctalia msg media previous", allow_when_locked = true, repeat = false } # Fn+F5
+-"XF86Macro5" = { action = "spawn noctalia msg media next", allow_when_locked = true, repeat = false } # Fn+F6
++"XF86Macro4" = { action = "cheatsheet-toggle", repeat = false } # Fn+F5
++"XF86Macro5" = { action = "workspace-set-layout toggle stacking scrolling dwindle", repeat = false } # Fn+F6
+ "XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down", allow_when_locked = true, repeat = true } # Fn+F10
+ "XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up", allow_when_locked = true, repeat = true } # Fn+F11
+ "XF86PerformanceMode" = { action = "spawn noctalia msg power-cycle", repeat = false } # Fn+F1
+@@ -262,8 +279,8 @@ sensitivity = 0.5
+ "Mod+7" = "workspace-switch 7"
+ "Mod+8" = "workspace-switch 8"
+ "Mod+9" = "workspace-switch 9"
+-"Mod+PageDown" = "workspace-next"
+-"Mod+PageUp" = "workspace-previous"
++"Mod+Page_Down" = "workspace-next"
++"Mod+Page_Up" = "workspace-previous"
+ "Mod+Shift+1" = "window-move-to-workspace 1"
+ "Mod+Shift+2" = "window-move-to-workspace 2"
+ "Mod+Shift+3" = "window-move-to-workspace 3"
+@@ -289,17 +306,21 @@ match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|
+ # Layout
+ # https://docs.noctalia.dev/umbriel/layout/
+ #
+-# Tiling ("scrolling") by default; Mod+Shift+F turns a workspace into
+-# traditional floating windows ("stacking"), with title bars (see the window
+-# rules), edge snapping and Mod+Ctrl+arrows.
++# Traditional floating windows ("stacking") by default, with title bars and a
++# 2/3 size (see the window rules), edge snapping and Mod+Ctrl+arrows. Fn+F6
++# cycles a workspace through "stacking", "scrolling" and "dwindle" (each new
++# window splits the focused one in two).
+ 
+ [layout]
++mode = "stacking"
+ extent_presets = [0.333, 0.5, 0.667]
+ gap = 10
+ 
+ [layout.scrolling]
+ center_focused = "on_overflow"
+-default_extent_fraction = 0.5
++# New windows open 2/3 wide. Keep it equal to one of extent_presets, so that
++# Mod+R / Mod+Shift+R cycle from the default size.
++default_extent_fraction = 0.667
+ 
+ [layout.tabs]
+ middle_click_closes = true
+@@ -390,6 +411,13 @@ match.layout = "stacking"
+ title_bar = "on"
+ title_bar_buttons = ["minimize", "maximize", "close"]
+ 
++# Floating layout: new windows open at 2/3 of the usable area (centered by
++# Umbriel). Dialogs keep the size the application asks for.
++[[window_rule]]
++match.layout = "stacking"
++match.is_dialog = false
++default_floating_size = { width = 0.667, height = 0.667 }
++
+ # Workspace 9 for unmatched tiled applications; the rules below override it.
+ [[window_rule]]
+ match.is_floating = false
+@@ -503,8 +531,8 @@ default_focused = false
+ default_pinned = true
+ default_position = { x = 0, y = 0, anchor = "bottom_right" }
+ 
+-# Dracula scratchpad accent.
++# Nord scratchpad accent (Aurora orange, nord12).
+ [[window_rule]]
+ match.is_scratchpad = true
+-border_color_focused = "#FFB86CFF"
+-border_color_unfocused = "#6272A4FF"
++border_color_focused = "#D08770FF"
++border_color_unfocused = "#4C566AFF"
+diff --git a/os-installations/Common/home/youruser/.config/umbriel/effects/workspace_depth/effect.toml b/os-installations/Common/home/youruser/.config/umbriel/effects/workspace_depth/effect.toml
+new file mode 100644
+index 0000000..1bcbd6f
+--- /dev/null
++++ b/os-installations/Common/home/youruser/.config/umbriel/effects/workspace_depth/effect.toml
+@@ -0,0 +1,24 @@
++# Workspace switch with depth, instead of Umbriel's sideways slide: switching
++# to a higher index flies into the screen, to a lower index back out.
++#
++# How it works: config.toml includes this file, which defines the animation
++# preset "workspace_depth", and selects it in [animation.workspaces] with
++# style = "reveal". In reveal mode both workspaces stay in place and the
++# shader (shader.glsl, path relative to this file) draws each frame from the
++# outgoing and incoming scenes.
++#
++# Use:
++#   - tune the depth: NEAR_SCALE and FAR_SCALE at the top of shader.glsl;
++#   - tune the timing: duration_ms and curve in config.toml's
++#     [animation.workspaces];
++#   - go back to the slide: remove style and effect from that table (the
++#     include can stay);
++#   - apply changes: umbriel config validate; umbriel msg config-reload
++# A shader that fails to load is reported by `umbriel config validate`, and
++# Umbriel falls back to the slide, so a broken edit can't break the session.
++#
++# https://docs.noctalia.dev/umbriel/animation/#workspace-reveal
++# https://docs.noctalia.dev/umbriel/effects/
++[effects.preset.workspace_depth]
++kind = "animation"
++shader = "shader.glsl"
+diff --git a/os-installations/Common/home/youruser/.config/umbriel/effects/workspace_depth/shader.glsl b/os-installations/Common/home/youruser/.config/umbriel/effects/workspace_depth/shader.glsl
+new file mode 100644
+index 0000000..72f0e56
+--- /dev/null
++++ b/os-installations/Common/home/youruser/.config/umbriel/effects/workspace_depth/shader.glsl
+@@ -0,0 +1,48 @@
++// Workspace switch with depth (preset "workspace_depth", see effect.toml).
++//
++// Forward (higher index): the old workspace grows past the camera while it
++// fades, and the new one comes from the distance, growing to full size.
++// Backward (lower index): the old workspace shrinks into the distance, and
++// the new one comes from behind the camera, shrinking to full size.
++//
++// Umbriel's interface (GLSL ES 1.00, no #version, main or precision):
++//   - entry point vec4 animation(vec2 uv), uv over the whole output, (0, 0)
++//     at the top left; returns premultiplied RGBA;
++//   - umbriel_sample(uv) / umbriel_sample_incoming(uv): outgoing / incoming
++//     workspace; umbriel_clamped_progress: 0 -> 1 along the configured curve;
++//   - umbriel_workspace_axis: +1 towards the next workspace, -1 towards the
++//     previous one, on the x (horizontal) or y (vertical) component. It is
++//     only in Umbriel's source (src/workspace/workspace.cpp), not in the
++//     docs, so check it if a future version breaks the direction.
++//
++// Tuning: the two scales below set the depth. Closer to 1.0 is subtler;
++// further from it is more dramatic. While a workspace is smaller than the
++// output, the uncovered edge is dark: that is part of the effect.
++
++uniform vec2 umbriel_workspace_axis;
++
++const float NEAR_SCALE = 1.2; // a workspace close to the camera
++const float FAR_SCALE = 0.8;  // a workspace in the distance
++
++// Maps uv to the coordinates of a scene drawn at the given scale, centered.
++vec2 scaled(vec2 uv, float scale) {
++  return (uv - 0.5) / scale + 0.5;
++}
++
++// 1.0 inside the scene, 0.0 outside it (transparent instead of stretching).
++float inside(vec2 p) {
++  vec2 s = step(vec2(0.0), p) * step(p, vec2(1.0));
++  return s.x * s.y;
++}
++
++vec4 animation(vec2 uv) {
++  float t = umbriel_clamped_progress;
++  bool forward = umbriel_workspace_axis.x + umbriel_workspace_axis.y > 0.0;
++  float out_scale = mix(1.0, forward ? NEAR_SCALE : FAR_SCALE, t);
++  float in_scale = mix(forward ? FAR_SCALE : NEAR_SCALE, 1.0, t);
++  vec2 p_out = scaled(uv, out_scale);
++  vec2 p_in = scaled(uv, in_scale);
++  vec4 outgoing = umbriel_sample(p_out) * inside(p_out);
++  vec4 incoming = umbriel_sample_incoming(p_in) * inside(p_in);
++  return mix(outgoing, incoming, smoothstep(0.0, 1.0, t));
++}
