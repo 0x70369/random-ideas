@@ -149,7 +149,15 @@ window_drag_toggle = "floating"
 
 [input.cursor]
 size = 32
-theme = "Bibata-Modern-Ice" # The theme's folder name in /usr/share/icons or ~/.local/share/icons
+# The cursor theme and size are set only here: Umbriel exports them to the
+# session as XCURSOR_THEME and XCURSOR_SIZE. The theme is the name of the
+# folder that holds cursors/, in a folder of XCURSOR_PATH
+# (/etc/environment.d/xcursor.conf): ~/.local/share/icons or /usr/share/icons.
+# GTK apps on Wayland read gsettings instead:
+#   gsettings set org.gnome.desktop.interface cursor-theme NAME
+# The login screen can't read the home folder: its theme, in greeter.toml,
+# must be in /usr/share/icons.
+theme = "Bibata-Modern-Ice"
 
 [input.touchpad]
 accel_profile = "adaptive"
