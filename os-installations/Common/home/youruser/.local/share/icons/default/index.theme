@@ -1,0 +1,8 @@
+# Fallback cursor theme ("default") for apps that don't get XCURSOR_THEME from
+# Umbriel, such as VLC (Qt 5). Keep it the same as theme in Umbriel's
+# [input.cursor]. cursors/ is a link to that theme's cursors because
+# /usr/share/icons/default/cursors (package default-cursors, Adwaita) would
+# otherwise win over Inherits:
+#   ln -s ../Bibata-Modern-Ice/cursors ~/.local/share/icons/default/cursors
+[Icon Theme]
+Inherits=Bibata-Modern-Ice
