@@ -1,9 +1,7 @@
+# https://wiki.archlinux.org/title/KDE_Wallet#Unlock_KDE_Wallet_automatically_on_login
 [Wallet]
-# pam_kwallet only unlocks a wallet named "kdewallet" that uses the login
-# password and Blowfish (see /etc/pam.d/greetd on the wiki page).
 Default Wallet=kdewallet
 
-# Serve the Secret Service API (org.freedesktop.secrets) so libsecret apps,
-# such as VSCodium with "password-store": "gnome-libsecret", use KWallet.
+# https://wiki.archlinux.org/title/KDE_Wallet#Store_GPG_key_passphrases
 [org.freedesktop.secrets]
 apiEnabled=true
