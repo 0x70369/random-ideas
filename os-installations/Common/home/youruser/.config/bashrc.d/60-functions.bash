@@ -63,3 +63,32 @@ whatsmyip() {
         "${external}"
 }
 
+# Formats a partition of a USB drive or SD card as exFAT, after checking that
+# it's on a USB/MMC disk and not mounted, and asking for confirmation.
+# Usage: format-exfat PARTITION [LABEL]   (e.g. format-exfat /dev/sda1)
+# The cluster size is mkfs.exfat's default for the size. The FAT and cluster
+# heap are aligned to half the SD Association's boundary unit for the size,
+# as mkfs.exfat(8) recommends (its own default is 1 MiB).
+format-exfat() {
+    local part=${1:?Usage: format-exfat PARTITION [LABEL]}
+    local disk mounts size align
+    disk=/dev/$(lsblk -ndo PKNAME -- "${part}") || return
+    case $(lsblk -ndo TRAN -- "${disk}") in
+        usb | mmc) ;;
+        *) printf '%s is not on a USB or MMC disk\n' "${part}" >&2; return 1 ;;
+    esac
+    mounts=$(lsblk -no MOUNTPOINTS -- "${part}") || return
+    if [[ -n ${mounts} ]]; then
+        printf '%s is mounted\n' "${part}" >&2
+        return 1
+    fi
+    size=$(($(lsblk -bndo SIZE -- "${part}") >> 30)) # GiB
+    if ((size <= 32)); then align=2M
+    elif ((size <= 128)); then align=8M
+    elif ((size <= 512)); then align=16M
+    else align=32M; fi
+    lsblk -o NAME,SIZE,FSTYPE,LABEL,MODEL,TRAN -- "${disk}"
+    read -rp "Erase ${part}? [y/N] " || return
+    [[ ${REPLY} == [yY] ]] || return 1
+    sudo mkfs.exfat -b "${align}" ${2:+-L "$2"} -- "${part}"
+}

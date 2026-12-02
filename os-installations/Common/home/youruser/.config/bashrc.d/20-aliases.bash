@@ -17,19 +17,18 @@ alias reload-bash="history -a; clear; exec bash"
 # -----------------------------------------------------
 # yt-dlp (the other options, and the output folder, are in
 # ~/.config/yt-dlp/config)
-alias yt-dlp="yt-dlp --check-formats -f -"
-alias ytdlp-audio="yt-dlp --extract-audio --audio-format bestaudio*"
+alias ytdlp-audio="yt-dlp --extract-audio -f bestaudio*"
+alias ytdlp-video="yt-dlp -f bestvideo*"
 
 ## https://github.com/Matoking/protontricks#flatpak-recommended
-alias protontricks="flatpak run com.github.Matoking.protontricks"
-alias protontricks-launch="flatpak run --command=protontricks-launch \
-    com.github.Matoking.protontricks"
+if command -v flatpak >/dev/null 2>&1; then
+    alias protontricks="flatpak run com.github.Matoking.protontricks"
+    alias protontricks-launch="flatpak run --command=protontricks-launch \
+        com.github.Matoking.protontricks"
+fi
 
 # -----------------------------------------------------
 # USB flash drives (exfatprogs)
 # -----------------------------------------------------
-# Give the partition after the alias (e.g. /dev/sda1). Optional: -L <label>,
-# -f for a full format. See mkfs.exfat(8) and fsck.exfat(8)
-alias reformat-usb128G="sudo mkfs.exfat -b 16M -c 128K -v"
-alias reformat-usb32G="sudo mkfs.exfat -b 4M -c 32K -v"
+# See fsck.exfat(8)
 alias repair-exfat="sudo fsck.exfat -spv"
