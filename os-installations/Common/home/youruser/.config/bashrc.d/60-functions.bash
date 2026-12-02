@@ -9,14 +9,14 @@ extract() {
         case ${archive} in
             *.tar.* | *.tbz2 | *.tgz | *.tar) tar -xf "${archive}" ;;
             *.7z) 7z x "${archive}" ;;
-            *.bz2) bunzip2 -v "${archive}" ;;
+            *.bz2) bunzip2 "${archive}" ;;
             *.exe) cabextract "${archive}" ;;
-            *.gz) gunzip -v "${archive}" ;;
+            *.gz) gunzip "${archive}" ;;
             *.rar) unar "${archive}" ;;
-            *.xz) unxz -vv "${archive}" ;;
-            *.Z) uncompress -v "${archive}" ;;
-            *.zip) unzip -v "${archive}" ;;
-            *.zst) unzstd -v "${archive}" ;;
+            *.xz) unxz "${archive}" ;;
+            *.Z) uncompress "${archive}" ;;
+            *.zip) unzip "${archive}" ;;
+            *.zst) unzstd "${archive}" ;;
             *) printf "Don't know how to extract '%s'\n" "${archive}" >&2 ;;
         esac
     done
@@ -31,11 +31,11 @@ findtext() {
 
 # Copy/move, then go to the destination if it's a directory
 cpgo() {
-    cp -v -- "$1" "$2" || return
+    cp -- "$1" "$2" || return
     [[ ! -d $2 ]] || builtin cd -- "$2" || return
 }
 mvgo() {
-    mv -v -- "$1" "$2" || return
+    mv -- "$1" "$2" || return
     [[ ! -d $2 ]] || builtin cd -- "$2" || return
 }
 
