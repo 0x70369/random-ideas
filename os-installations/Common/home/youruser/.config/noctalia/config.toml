@@ -113,27 +113,6 @@ end = [
   "session",
 ]
 
-# The laptop's own panel also gets the laptop-only widgets. `match` is a
-# connector name or part of the monitor description.
-[bar.default.monitor.laptop]
-match = "eDP-1"
-end = [
-  "media",
-  "tray",
-  "keyboard_layout",
-  "cpu",
-  "ram",
-  "network",
-  "bluetooth",
-  "volume",
-  "brightness",
-  "battery",
-  "power_profile",
-  "notifications",
-  "control-center",
-  "session",
-]
-
 # ==============================================================================
 # Widgets
 # https://docs.noctalia.dev/noctalia/bar/widgets/
