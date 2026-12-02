@@ -229,3 +229,6 @@ sunrise = "08:00"
 # or with: noctalia msg plugin noctalia/world_clock:service all add "Zone/Name"
 [plugins]
 enabled = ["noctalia/world_clock"]
+# Background git pulls (startup and every 6 h) only for the official source:
+# fewer connections and no unreviewed community code updating itself.
+auto_update = "official"

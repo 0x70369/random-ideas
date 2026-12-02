@@ -30,8 +30,11 @@ nmcli general status >/dev/null || fail 'NetworkManager is not running.'
 # speed/duplex, NetworkManager leaves the link alone and the adapter still
 # negotiates by itself (1000 Mb/s full duplex here).
 #
-# MAC: captive portals usually tie the login to the MAC address, so always
-# use the adapter's own address instead of a random one.
+# MAC: captive portals tie the login to the MAC address, so it must not
+# change between connections, but it doesn't have to be the adapter's real
+# one. An empty value inherits "stable" from conf.d/anonymity.conf: a MAC
+# derived from this profile and a machine key, fixed for IMT and different
+# on every other network.
 #
 # DNS: the servers announced by the network (DHCP and router advertisements)
 # are kept, since the portal is only reachable through them, and Quad9 is
@@ -48,7 +51,7 @@ set -- \
     802-3-ethernet.auto-negotiate no \
     802-3-ethernet.speed 0 \
     802-3-ethernet.duplex '' \
-    802-3-ethernet.cloned-mac-address permanent \
+    802-3-ethernet.cloned-mac-address '' \
     ipv4.method auto \
     ipv4.ignore-auto-dns no \
     ipv4.dns "${QUAD9_DNS4}" \
