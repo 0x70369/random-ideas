@@ -64,19 +64,28 @@ whatsmyip() {
 }
 
 # Formats a partition of a USB drive or SD card as exFAT, after checking that
-# it's on a USB/MMC disk and not mounted, and asking for confirmation.
+# it's on a USB drive or an SD card (never NVMe, SATA or eMMC) and not
+# mounted, and asking for confirmation. Cards in a built-in reader are
+# mmcblk devices with no TRAN; eMMC is mmcblk too, so the sysfs type
+# ("SD" or "MMC") tells them apart.
 # Usage: format-exfat PARTITION [LABEL]   (e.g. format-exfat /dev/sda1)
 # The cluster size is mkfs.exfat's default for the size. The FAT and cluster
 # heap are aligned to half the SD Association's boundary unit for the size,
 # as mkfs.exfat(8) recommends (its own default is 1 MiB).
 format-exfat() {
     local part=${1:?Usage: format-exfat PARTITION [LABEL]}
-    local disk mounts size align
-    disk=/dev/$(lsblk -ndo PKNAME -- "${part}") || return
-    case $(lsblk -ndo TRAN -- "${disk}") in
-        usb | mmc) ;;
-        *) printf '%s is not on a USB or MMC disk\n' "${part}" >&2; return 1 ;;
-    esac
+    local disk tran type mounts size align
+    disk=$(lsblk -ndo PKNAME -- "${part}") || return
+    if [[ -z ${disk} ]]; then
+        printf '%s is not a partition\n' "${part}" >&2
+        return 1
+    fi
+    tran=$(lsblk -ndo TRAN -- "/dev/${disk}") || return
+    type=$(cat "/sys/block/${disk}/device/type" 2>/dev/null) || type=
+    if [[ ${tran} != usb && ${type} != SD ]]; then
+        printf '%s is not on a USB drive or SD card\n' "${part}" >&2
+        return 1
+    fi
     mounts=$(lsblk -no MOUNTPOINTS -- "${part}") || return
     if [[ -n ${mounts} ]]; then
         printf '%s is mounted\n' "${part}" >&2
@@ -87,7 +96,7 @@ format-exfat() {
     elif ((size <= 128)); then align=8M
     elif ((size <= 512)); then align=16M
     else align=32M; fi
-    lsblk -o NAME,SIZE,FSTYPE,LABEL,MODEL,TRAN -- "${disk}"
+    lsblk -o NAME,SIZE,FSTYPE,LABEL,MODEL,TRAN -- "/dev/${disk}"
     read -rp "Erase ${part}? [y/N] " || return
     [[ ${REPLY} == [yY] ]] || return 1
     sudo mkfs.exfat -b "${align}" ${2:+-L "$2"} -- "${part}"
