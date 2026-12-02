@@ -107,7 +107,8 @@ alias soft-reboot="systemctl soft-reboot"
 # is verbose; chattr is the odd one out with -V.
 verbose_cmds=(rmdir:-v chmod:-v chown:-v chgrp:-v mount:-v umount:-v
     btrfs:-v rsync:-v shred:-v chattr:-V
-    bunzip2:-v gunzip:-v unxz:-v uncompress:-v unzstd:-v)
+    bunzip2:-v gunzip:-v unxz:-v uncompress:-v unzstd:-v
+    fsck.exfat:-v trash:-v)
 for entry in "${verbose_cmds[@]}"; do
     cmd="${entry%%:*}"
     if command_exists "${cmd}"; then
@@ -126,7 +127,7 @@ alias rmd="rm -r"
 
 # Safer alternative to rm
 if command_exists trash; then
-    alias del="trash -v"
+    alias del="trash"
 fi
 
 # Chris Titus Tech's Linux Utility: https://github.com/ChrisTitusTech/linutil

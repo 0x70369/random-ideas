@@ -41,7 +41,7 @@ mvgo() {
 
 # Create and go to the directory
 mkdirgo() {
-    mkdir -vp -- "$1" && builtin cd -- "$1" || return
+    mkdir -p -- "$1" && builtin cd -- "$1" || return
 }
 
 # Goes up a number of directories (goup 4); one if none is given

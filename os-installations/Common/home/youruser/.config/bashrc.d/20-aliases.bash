@@ -31,4 +31,4 @@ fi
 # USB flash drives (exfatprogs)
 # -----------------------------------------------------
 # See fsck.exfat(8)
-alias repair-exfat="sudo fsck.exfat -spv"
+alias repair-exfat="sudo fsck.exfat -sp"
