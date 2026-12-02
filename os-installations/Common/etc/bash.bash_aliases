@@ -106,7 +106,8 @@ alias soft-reboot="systemctl soft-reboot"
 # if it exists. btrfs's -v comes before the subcommand, so "btrfs balance ..."
 # is verbose; chattr is the odd one out with -V.
 verbose_cmds=(rmdir:-v chmod:-v chown:-v chgrp:-v mount:-v umount:-v
-    btrfs:-v rsync:-v shred:-v chattr:-V)
+    btrfs:-v rsync:-v shred:-v chattr:-V
+    bunzip2:-v gunzip:-v unxz:-v uncompress:-v unzstd:-v)
 for entry in "${verbose_cmds[@]}"; do
     cmd="${entry%%:*}"
     if command_exists "${cmd}"; then
