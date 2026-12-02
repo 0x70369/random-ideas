@@ -29,7 +29,7 @@
 --download-archive /tmp/yt-dlp_download_archive.log
 
 # Useful download formats (-f)
-## Audio only (i.e. music): bestaudio
+## Audio only (i.e. music): bestaudio*
 ## General: best
 # If these don't work, use --list-formats
 
