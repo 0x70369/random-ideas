@@ -1,0 +1,9 @@
+[Wallet]
+# pam_kwallet only unlocks a wallet named "kdewallet" that uses the login
+# password and Blowfish (see /etc/pam.d/greetd on the wiki page).
+Default Wallet=kdewallet
+
+# Serve the Secret Service API (org.freedesktop.secrets) so libsecret apps,
+# such as VSCodium with "password-store": "gnome-libsecret", use KWallet.
+[org.freedesktop.secrets]
+apiEnabled=true

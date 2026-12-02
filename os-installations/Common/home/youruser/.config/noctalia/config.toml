@@ -102,7 +102,7 @@ capsule_opacity = 0.85
 capsule_thickness = 0.76
 
 start = ["launcher", "workspaces", "active_window"]
-center = ["clock"]
+center = ["clock", "noctalia/world_clock:bar"]
 end = [
   "media",
   "tray",
@@ -222,3 +222,10 @@ temperature_night = 5200
 custom_schedule = true
 sunset = "17:00"
 sunrise = "08:00"
+
+# Plugins: https://docs.noctalia.dev/noctalia/plugins/
+# World Clock: bar globe next to the clock opens the time zone panel. The zone
+# list lives in the plugin's data directory, not here; manage it in the panel
+# or with: noctalia msg plugin noctalia/world_clock:service all add "Zone/Name"
+[plugins]
+enabled = ["noctalia/world_clock"]
