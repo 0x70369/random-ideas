@@ -1,3 +1,4 @@
+#!/bin/bash
 
 # -----------------------------------------------------
 # Notes
@@ -49,8 +50,8 @@ if command_exists eza; then
     # Recurse as a tree ==> -T
     ## -L (level, optional) controls how deep the tree goes
     ### A numerical argument is required: lT -L x
-    ## -l (list format) is optional
     alias lT="eza -T"
+    alias llt="lT -l"
 
     # Sort by OPTION ==> -s OPTION ("lm", not "ld", so the linker isn't shadowed)
     alias lx="eza -ls Extension"
@@ -101,11 +102,18 @@ alias hibernate="systemctl hibernate"
 alias soft-reboot="systemctl soft-reboot"
 
 # Safety settings
-for cmd in rmdir chmod chown chgrp mount umount; do
-    # shellcheck disable=SC2139  # meant to expand now, once per command
-    alias "${cmd}"="${cmd} -v"
+# Verbose output by default, as "command:flag"; each command is aliased only
+# if it exists. btrfs's -v comes before the subcommand, so "btrfs balance ..."
+# is verbose; chattr is the odd one out with -V.
+verbose_cmds=(rmdir:-v chmod:-v chown:-v chgrp:-v mount:-v umount:-v
+    btrfs:-v rsync:-v shred:-v chattr:-V)
+for entry in "${verbose_cmds[@]}"; do
+    cmd="${entry%%:*}"
+    if command_exists "${cmd}"; then
+        # shellcheck disable=SC2139  # meant to expand now, once per command
+        alias "${cmd}"="${cmd} ${entry#*:}"
+    fi
 done
-unset cmd
 alias mkdir="mkdir -vp"
 alias cp="cp -iv"
 alias mv="mv -iv"
@@ -205,6 +213,8 @@ fi
 # -----------------------------------------------------
 # Cleanup
 # -----------------------------------------------------
-# The functions defined here should not be available beyond this file's scope.
-# Users can define custom functions in their individual configuration.
+# The functions and variables defined here should not be available beyond this
+# file's scope. Users can define custom functions in their individual
+# configuration.
 unset -f command_exists
+unset cmd entry verbose_cmds
