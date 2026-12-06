@@ -1,5 +1,6 @@
 #!/bin/sh
 # Set the time zone from the public IP address when a connection comes up.
+## https://wiki.archlinux.org/title/NetworkManager#Automatically_set_the_timezone
 
 [ "$2" = up ] && [ "$1" != lo ] || exit 0
 

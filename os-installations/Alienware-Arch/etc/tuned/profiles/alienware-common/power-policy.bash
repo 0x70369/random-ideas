@@ -42,7 +42,7 @@
 # Wi-Fi power saving (802.11 power save) has no sysfs path, so it is set with iw. The state found
 # before the change is saved and restored afterwards, instead of forcing power saving off.
 ## iw dev wlp0s20f3 get power_save
-# https://wiki.archlinux.org/title/Power_management#Network_interfaces
+## https://wiki.archlinux.org/title/Power_management#Network_interfaces
 #
 # NVIDIA dGPU (used by alienware-battery). Normally it powers off by itself when idle (RTD3,
 # NVreg_DynamicPowerManagement=0x02), so some time after the profile starts this code checks

@@ -1,4 +1,4 @@
-# Automatically undo the step at https://wiki.archlinux.org/title/Systemd-boot#UEFI_Shells_or_other_EFI_applications
+## Automatically undo the step at https://wiki.archlinux.org/title/Systemd-boot#UEFI_shell_pacman_hooks
 
 [Trigger]
 Operation = Remove

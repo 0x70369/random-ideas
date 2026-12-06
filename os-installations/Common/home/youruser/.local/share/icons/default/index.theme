@@ -4,5 +4,6 @@
 # /usr/share/icons/default/cursors (package default-cursors, Adwaita) would
 # otherwise win over Inherits:
 #   ln -s ../Bibata-Modern-Ice/cursors ~/.local/share/icons/default/cursors
+## https://wiki.archlinux.org/title/Cursor_themes#The_default_cursor_theme
 [Icon Theme]
 Inherits=Bibata-Modern-Ice

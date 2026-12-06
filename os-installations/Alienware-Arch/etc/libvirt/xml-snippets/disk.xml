@@ -1,3 +1,4 @@
+<!-- ## https://wiki.archlinux.org/title/PCI_passthrough_via_OVMF#Virtio_disk -->
 <disk type="block" device="disk">
     <driver name="qemu" type="raw" cache="none" error_policy="enospace" io="native" discard="unmap" iothread="1" detect_zeroes="unmap"/>
     <!-- ... -->

@@ -1,3 +1,6 @@
+# Possibly redundant: since systemd 261.2-1 the package itself marks
+# systemd-boot-update.service for restart on upgrade (see the link).
+## https://wiki.archlinux.org/title/Systemd-boot#Automatic_update
 [Trigger]
 Operation = Install
 Operation = Upgrade

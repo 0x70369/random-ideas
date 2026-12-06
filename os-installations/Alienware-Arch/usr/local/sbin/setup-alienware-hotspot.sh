@@ -1,6 +1,7 @@
 #!/bin/sh
 # Create or update the WPA3 hotspot profile and its encrypted password.
 # Activation is left to the NetworkManager dispatcher script (90-hotspot).
+## https://wiki.archlinux.org/title/NetworkManager#Sharing_internet_connection_over_Wi-Fi
 
 set -eu
 umask 077

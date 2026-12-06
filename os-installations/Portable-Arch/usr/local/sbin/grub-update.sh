@@ -6,6 +6,8 @@
 # grub.cfg. The drive is the one holding the ESP mounted at /boot, so its
 # /dev/sdX letter does not matter.
 
+## https://wiki.archlinux.org/title/GRUB#Generate_the_main_configuration_file
+
 set -eu
 
 command -v grub-install >/dev/null || exit 0

@@ -139,7 +139,10 @@ lid_close = "umbriel msg output-disable eDP-1"
 lid_open = "umbriel msg output-enable eDP-1"
 
 [general]
-autostart = ["noctalia"]
+# Outside Plasma, the window manager must start pam_kwallet_init (besides
+# pam_kwallet5 in greetd's PAM) for the wallet to unlock at login.
+## https://wiki.archlinux.org/title/KDE_Wallet#Unlock_KDE_Wallet_automatically_on_login
+autostart = ["noctalia", "/usr/lib/pam_kwallet_init"]
 # Sharp X11 apps and games on scaled outputs; they see physical resolutions.
 xwayland_native_resolution = true
 

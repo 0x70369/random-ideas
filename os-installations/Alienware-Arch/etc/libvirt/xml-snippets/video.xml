@@ -1,3 +1,4 @@
+<!-- ## https://wiki.archlinux.org/title/Virt-manager#3D_acceleration -->
 <video>
     <model type="virtio" heads="1" primary="yes">
         <acceleration accel3d="yes"/>

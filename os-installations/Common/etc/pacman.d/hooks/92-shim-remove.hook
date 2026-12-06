@@ -1,3 +1,4 @@
+## https://wiki.archlinux.org/title/Unified_Extensible_Firmware_Interface/Secure_Boot#Set_up_shim
 [Trigger]
 Operation = Remove
 Type = Package

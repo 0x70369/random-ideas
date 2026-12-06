@@ -16,6 +16,9 @@
 #   c0055 -> Fn+F6 -> macro5
 #
 # References:
+#   Map scancodes to keycodes with udev:
+## https://wiki.archlinux.org/title/Map_scancodes_to_keycodes#Using_udev
+#
 #   systemd keyboard hwdb format, local overrides, and Alienware mappings:
 #   https://github.com/systemd/systemd/blob/main/hwdb.d/60-keyboard.hwdb
 #

@@ -4,7 +4,9 @@
 
 # The same command line as the UKIs, read from /etc/cmdline.d. Run
 # grub-mkconfig after changing it.
+## https://wiki.archlinux.org/title/Kernel_parameters#GRUB
 GRUB_CMDLINE_LINUX_DEFAULT="$(grep -hv '^[[:space:]]*#' /etc/cmdline.d/*.conf | tr -s '[:space:]' ' ')"
 
 ## https://github.com/shvchk/fallout-grub-theme
+## https://wiki.archlinux.org/title/GRUB/Tips_and_tricks#Theme
 GRUB_THEME="/boot/grub/themes/fallout-grub-theme/theme.txt"

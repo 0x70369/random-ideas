@@ -1,3 +1,4 @@
+<!-- ## https://wiki.archlinux.org/title/PCI_passthrough_via_OVMF#CPU_pinning -->
 <vcpu placement="static">8</vcpu>
 <iothreads>1</iothreads>
 <cputune>

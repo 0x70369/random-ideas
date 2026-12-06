@@ -1,3 +1,4 @@
+## https://wiki.archlinux.org/title/Fwupd#Secure_Boot
 [Trigger]
 Operation = Install
 Operation = Upgrade
