@@ -1,0 +1,6 @@
+{
+  "ProxySettings": {
+    "ProxyMode": "pac_script",
+    "ProxyPacUrl": "http://proxy.etu.imtld.local:1812/pac_files/sallesdouai.pac"
+  }
+}

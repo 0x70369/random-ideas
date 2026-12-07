@@ -1,0 +1,78 @@
+#!/bin/sh
+# Create or update the wired profile for the classroom PCs of the IMT Nord
+# Europe campus (Active Directory domain imtld.local), kept separate from the
+# profile made by setup-imt-wired.sh.
+# There is no captive portal: the web is only reachable through the proxy
+# given by the PAC file below, which the classroom PCs use. NetworkManager
+# can't hand a proxy to applications, so each one gets it elsewhere:
+#   Chromium-based browsers: /etc/{brave,chromium}/policies/managed/
+#   LibreWolf: Settings > Network Settings > Automatic proxy configuration URL
+#   shell: campus_proxy in /etc/bash.bash_aliases (10.100.1.4:8080 is the
+#   PAC's default; read the PAC again if it stops working)
+# Browsers fall back to direct connections when the PAC can't be loaded, so
+# their setting can stay on other networks.
+#
+# Usage (as root): setup-imt-campus-wired.sh [PROFILE_NAME]
+
+set -eu
+
+PROFILE=${1:-'Conexão com fio Campus IMT NE'}
+PAC_URL='http://proxy.etu.imtld.local:1812/pac_files/sallesdouai.pac'
+
+fail() {
+    printf 'Error: %s\n' "$*" >&2
+    exit 1
+}
+
+command -v nmcli >/dev/null || fail 'Missing command: nmcli'
+nmcli general status >/dev/null || fail 'NetworkManager is not running.'
+
+# Device: no interface name and no MAC to match, so the profile can be
+# activated on the wired port of any campus PC.
+#
+# Link: same as setup-imt-wired.sh (NetworkManager leaves autonegotiation
+# to the adapter, so reapplying the profile doesn't drop the link).
+#
+# MAC: the PC's own (permanent) address, not the "stable" one from
+# conf.d/anonymity.conf. The classroom ports are meant for these PCs and
+# the DHCP server knows them by that address (it hands out the PC's own IP
+# and host name), so a derived MAC risks getting no lease.
+#
+# DNS: only the servers announced by the network. Quad9 isn't added: with
+# no direct route to the internet it never answers and only delays every
+# lookup, and the proxy resolves external names anyway. DNS over TLS stays
+# at the global default (opportunistic), so it falls back to plain DNS.
+#
+# Autoconnect is off: the profile is chosen by hand on a campus PC.
+set -- \
+    connection.interface-name '' \
+    802-3-ethernet.mac-address '' \
+    802-3-ethernet.auto-negotiate no \
+    802-3-ethernet.speed 0 \
+    802-3-ethernet.duplex '' \
+    802-3-ethernet.cloned-mac-address permanent \
+    ipv4.method auto \
+    ipv4.ignore-auto-dns no \
+    ipv4.dns '' \
+    ipv6.method auto \
+    ipv6.ignore-auto-dns no \
+    ipv6.dns '' \
+    connection.dns-over-tls default \
+    connection.dnssec default \
+    connection.autoconnect no \
+    connection.zone work
+
+uuid="$(nmcli -g connection.uuid connection show id "${PROFILE}" \
+    2>/dev/null)" || uuid=""
+if [ -n "${uuid}" ]; then
+    nmcli connection modify id "${PROFILE}" "$@"
+    printf 'Updated the profile "%s".\n' "${PROFILE}"
+else
+    nmcli connection add type ethernet con-name "${PROFILE}" "$@"
+    uuid="$(nmcli -g connection.uuid connection show id "${PROFILE}")"
+    printf 'Created the profile "%s".\n' "${PROFILE}"
+fi
+
+printf 'UUID: %s\n' "${uuid}"
+printf 'Proxy (set it in each application): %s\n' "${PAC_URL}"
+printf 'If the profile is active, reconnect it to apply the changes.\n'
