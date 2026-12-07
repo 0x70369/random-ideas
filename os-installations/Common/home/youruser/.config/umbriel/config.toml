@@ -383,6 +383,34 @@ scale = 2.7
 vrr = "fullscreen"
 workspaces = 9
 
+# Any other display (e.g. a campus PC): there's no wildcard section, so the
+# common connectors get the same fixed 9 workspaces that the window rules'
+# default_workspace numbers need; without a section an output is dynamic and
+# starts with a single workspace. A monitor section above wins over these.
+[output.eDP-1]
+cyclic_workspaces = true
+workspaces = 9
+
+[output.DP-1]
+cyclic_workspaces = true
+workspaces = 9
+
+[output.DP-2]
+cyclic_workspaces = true
+workspaces = 9
+
+[output.DP-3]
+cyclic_workspaces = true
+workspaces = 9
+
+[output.HDMI-A-1]
+cyclic_workspaces = true
+workspaces = 9
+
+[output.HDMI-A-2]
+cyclic_workspaces = true
+workspaces = 9
+
 # ==============================================================================
 # Hot corners
 # https://docs.noctalia.dev/umbriel/workspaces-overview/
