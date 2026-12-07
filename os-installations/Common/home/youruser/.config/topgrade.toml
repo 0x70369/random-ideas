@@ -2,7 +2,7 @@
 
 [misc]
 # Topgrade itself is updated by yay, like any other package
-no_self_update = true
+disable = ["self_update"]
 
 # Ask for the sudo password at the start, not in the middle of the run
 pre_sudo = true
