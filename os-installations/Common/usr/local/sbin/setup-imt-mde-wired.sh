@@ -1,14 +1,14 @@
 #!/bin/sh
-# Create or update the wired profile for the IMT Nord Europe network.
-# The network has a captive portal: after connecting, open any plain IP
-# address in a browser (e.g. http://1.1.1.1), wait for the redirect to the
-# portal and log in with the IMT credentials.
+# Create or update the wired profile for the IMT Nord Europe network at the
+# Maison des Élèves (MDE). The network has a captive portal: after
+# connecting, open any plain IP address in a browser (e.g. http://1.1.1.1),
+# wait for the redirect to the portal and log in with the IMT credentials.
 #
-# Usage (as root): setup-imt-wired.sh [PROFILE_NAME]
+# Usage (as root): setup-imt-mde-wired.sh [PROFILE_NAME]
 
 set -eu
 
-PROFILE=${1:-'Conexão com fio IMT NE'}
+PROFILE=${1:-'Conexão com fio MDE IMT NE'}
 
 # Quad9, added to the DNS servers that the network announces
 QUAD9_DNS4='9.9.9.9#dns.quad9.net,149.112.112.112#dns.quad9.net'
