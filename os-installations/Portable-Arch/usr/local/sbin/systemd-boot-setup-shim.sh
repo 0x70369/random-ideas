@@ -9,13 +9,13 @@
 
 set -eu   # a failure shows up in the service status
 
-src=/boot/EFI/systemd/systemd-bootx64.efi
-dest=/boot/EFI/BOOT/grubx64.efi
-cert=/root/secureboot/keys/MOK/MOK.crt
+src="/boot/EFI/systemd/systemd-bootx64.efi"
+dest="/boot/EFI/BOOT/grubx64.efi"
+cert="/root/secureboot/keys/MOK/MOK.crt"
 
 # Hash of the systemd-boot last signed. An update does not invalidate the
 # old signed copy, so the hash is what detects it.
-state=/var/lib/systemd-boot-shim/source.sha256
+state="/var/lib/systemd-boot-shim/source.sha256"
 
 hash="$(sha256sum "${src}")"
 hash=${hash%% *}
