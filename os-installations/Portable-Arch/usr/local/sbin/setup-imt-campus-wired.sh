@@ -1,15 +1,16 @@
 #!/bin/sh
 # Create or update the wired profile for the classroom PCs of the IMT Nord
 # Europe campus (Active Directory domain imtld.local), kept separate from the
-# profile made by setup-imt-wired.sh.
+# profile made by setup-imt-mde-wired.sh.
 # There is no captive portal: the web is only reachable through the proxy
 # given by the PAC file below, which the classroom PCs use. NetworkManager
 # can't hand a proxy to applications, so each one gets it elsewhere:
 #   Chromium-based browsers: /etc/{brave,chromium}/policies/managed/
 #   LibreWolf (Flatpak): ~/.var/app/io.gitlab.librewolf-community/.librewolf/
 #   VSCodium (Flatpak): run setup-codium-pac.sh as your user
-#   shell: campus_proxy in /etc/bash.bash_aliases (10.100.1.4:8080 is the
-#   PAC's default; read the PAC again if it stops working)
+#   shell: campus_proxy in ~/.config/bashrc.d/30-campus-proxy.bash
+#   (10.100.1.4:8080 is the PAC's default; read the PAC again if it stops
+#   working)
 # Browsers fall back to direct connections when the PAC can't be loaded, so
 # their setting can stay on other networks.
 #

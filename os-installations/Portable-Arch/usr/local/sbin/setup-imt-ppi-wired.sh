@@ -6,8 +6,8 @@
 # the PC the portable system is running on, and only there: on another PC
 # it would clash with the PC that owns it.
 # As in the other classrooms, the web is only reachable through the campus
-# proxy: the PAC and campus_proxy in /etc/bash.bash_aliases cover this
-# profile too.
+# proxy: the PAC and campus_proxy (~/.config/bashrc.d/30-campus-proxy.bash)
+# cover this profile too.
 #
 # Usage (as root): setup-imt-ppi-wired.sh IPV4_ADDRESS [PROFILE_NAME]
 #   e.g. setup-imt-ppi-wired.sh 10.2.29.218

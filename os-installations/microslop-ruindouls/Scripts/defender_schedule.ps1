@@ -3,6 +3,7 @@
 # of the current user. If the computer is off then, it runs at the next
 # chance. The Schedule.Service COM API is used because the ScheduledTasks
 # module has no monthly trigger.
+# https://learn.microsoft.com/windows/win32/taskschd/taskfolder-registertaskdefinition
 $name = 'Defender monthly scan'
 $script = Join-Path -Path $PSScriptRoot -ChildPath 'defender_scan.ps1'
 $user = "${env:USERDOMAIN}\${env:USERNAME}"

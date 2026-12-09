@@ -9,7 +9,7 @@
 
 4. [MAS](https://massgrave.dev/)
 
-5. Create the "C:\tmp" folder and set up the `.bat` script inside the "Scripts" folder
+5. Create the "C:\tmp" folder and schedule `delete_files_in_tmp.ps1` to run at startup (see "Scripts/README.md")
 
 6. Change the NTP server from time.windows.com to literally anything else (like pool.ntp.org)
 

@@ -45,6 +45,19 @@ the icon.
 `defender_schedule.ps1` needs PowerShell 7 (`pwsh`). To remove the task:
 `Unregister-ScheduledTask -TaskName 'Defender monthly scan'`.
 
+To empty `C:\tmp` every time the computer starts, run this once from the
+`Scripts` folder in an elevated PowerShell. The task runs as your account
+through an S4U logon: no password is stored, no one needs to sign in, and it
+only reaches local files ([logon types][s4u]). It needs the "Log on as a
+batch job" right, which administrators have by default
+([security contexts][batch]).
+
+```powershell
+$action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -File "{0}"' -f (Resolve-Path .\delete_files_in_tmp.ps1)); $trigger = New-ScheduledTaskTrigger -AtStartup; $principal = New-ScheduledTaskPrincipal -UserId "${env:USERDOMAIN}\${env:USERNAME}" -LogonType S4U; Register-ScheduledTask -TaskName 'Empty tmp folder' -Action $action -Trigger $trigger -Principal $principal
+```
+
+To remove it: `Unregister-ScheduledTask -TaskName 'Empty tmp folder'`.
+
 ## Updating from PowerShell
 
 From [Chris Titus Tech][ctt], using the [PSWindowsUpdate][pswu] module. Once:
@@ -62,3 +75,5 @@ Install-WindowsUpdate -MicrosoftUpdate -AcceptAll -AutoReboot | Out-File "C:\tmp
 
 [ctt]: https://christitus.com/install-windows-update-powershell/
 [pswu]: https://www.powershellgallery.com/packages/PSWindowsUpdate
+[s4u]: https://learn.microsoft.com/windows/win32/taskschd/principal-logontype
+[batch]: https://learn.microsoft.com/windows/win32/taskschd/security-contexts-for-running-tasks

@@ -1,5 +1,6 @@
 ## https://www.sudo.ws/docs/man/sudoers.man/
-## Keep the proxy variables set by campus_proxy (bash.bash_aliases), so that
+## Keep the proxy variables set by campus_proxy
+## (~/.config/bashrc.d/30-campus-proxy.bash), so that
 ## "sudo pacman" also goes through the campus proxy.
 ## Install as root:root, mode 0440, and check with: visudo -cf <file>
 Defaults env_keep += "http_proxy https_proxy no_proxy"

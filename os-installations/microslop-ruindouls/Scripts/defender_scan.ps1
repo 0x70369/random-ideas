@@ -1,6 +1,7 @@
 #Requires -RunAsAdministrator
 # Update Microsoft Defender, then scan the boot sectors and the whole system.
 # The full scan can take hours; the computer stays usable meanwhile.
+# https://learn.microsoft.com/defender-endpoint/command-line-arguments-microsoft-defender-antivirus
 $mpCmdRun = "${env:ProgramFiles}\Windows Defender\MpCmdRun.exe"
 
 Write-Output 'Updating security intelligence...'
