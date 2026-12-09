@@ -5,6 +5,8 @@ setlocal EnableExtensions
 :: Change H4 if you installed Halo 4 in a different location.
 :: I installed the mod inside halo4/mods,
 :: change MOD_DIR if you chose a different directory.
+:: https://www.nexusmods.com/halothemasterchiefcollection/mods/852
+:: https://learn.microsoft.com/windows-server/administration/windows-commands/mklink
 
 :: Edit STEAM if MCC is in another Steam library.
 set "STEAM=C:\Program Files (x86)\Steam\steamapps\common"

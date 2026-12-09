@@ -3,6 +3,9 @@
 # alienware-balanced: profile script.
 # The shared code, and why it works this way, is in alienware-common/power-policy.bash.
 #
+## https://man.archlinux.org/man/tuned-profiles.7.en
+## https://man.archlinux.org/man/tuned.conf.5.en
+#
 # shellcheck source=/dev/null
 . /usr/lib/tuned/functions
 # shellcheck source=/dev/null

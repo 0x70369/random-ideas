@@ -7,6 +7,9 @@
 # script defines one, then plays outcome-success.oga or dialog-error.oga.
 # Ctrl+C or kill ends the script with an error status.
 
+## https://man.archlinux.org/man/ffplay.1.en
+## https://man.archlinux.org/man/mount.8.en
+
 set -euo pipefail
 shopt -s inherit_errexit
 

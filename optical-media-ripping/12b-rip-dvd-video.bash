@@ -10,6 +10,12 @@
 #      0x88-0x8f DTS): ffmpeg's stream order may not match lsdvd's;
 #   3. ffmpeg extracts it to one FLAC, cut at dvdxchap's chapter times.
 # ffmpeg's dvdvideo demuxer is not used: it failed on one of the discs.
+#
+## https://man.archlinux.org/man/lsdvd.1.en
+## https://man.archlinux.org/man/dvdbackup.1.en
+## https://man.archlinux.org/man/dvdxchap.1.en
+## https://man.archlinux.org/man/ffmpeg.1.en
+## https://man.archlinux.org/man/ffprobe.1.en
 
 # shellcheck source=common.bash
 source -- "$(dirname -- "${BASH_SOURCE[0]}")/common.bash"

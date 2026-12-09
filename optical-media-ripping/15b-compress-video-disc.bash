@@ -10,6 +10,8 @@
 # per channel (HandBrake caps -B there). Chapters become MKV chapters. No
 # cropping: black-bar detection can cut real picture in dark scenes. The
 # VIDEO_TS backup is never deleted.
+#
+## https://handbrake.fr/docs/en/latest/cli/command-line-reference.html
 
 # shellcheck source=common.bash
 source -- "$(dirname -- "${BASH_SOURCE[0]}")/common.bash"

@@ -17,6 +17,10 @@
 # small pages already are skipped; anything unusual (chained streams, data
 # after the last page, timing that does not match) is reported and left
 # alone.
+#
+## https://datatracker.ietf.org/doc/html/rfc3533
+## https://datatracker.ietf.org/doc/html/rfc7845
+## https://github.com/videolan/vlc/blob/master/modules/demux/oggseek.c
 
 # shellcheck source=common.bash
 source -- "$(dirname -- "${BASH_SOURCE[0]}")/common.bash"

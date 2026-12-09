@@ -1,3 +1,7 @@
+# Empties C:\tmp
+## https://learn.microsoft.com/powershell/module/microsoft.powershell.management/get-childitem
+## https://learn.microsoft.com/powershell/module/microsoft.powershell.management/remove-item
+
 $folder = 'C:\tmp'
 
 # Do nothing if the folder doesn't exist, so a wrong path never deletes

@@ -7,6 +7,14 @@
 #
 # Install as root:root, mode 0755. Requires nmcli, systemd-creds and flock;
 # the QR code additionally needs qrencode and imv (both optional).
+#
+## https://wiki.archlinux.org/title/NetworkManager
+## https://man.archlinux.org/man/NetworkManager-dispatcher.8.en
+## https://man.archlinux.org/man/nmcli.1
+## https://man.archlinux.org/man/systemd-creds.1.en
+## https://man.archlinux.org/man/flock.1.en
+## https://man.archlinux.org/man/qrencode.1
+## https://man.archlinux.org/man/imv.1.en
 
 # Functions are used as conditions on purpose (set -e doesn't apply there),
 # and command substitutions only feed tests and messages.

@@ -6,6 +6,9 @@
 # Platform profile "performance" == AWCC Overdrive: fans pinned at max. 
 # Not worth the ears, so this profile uses "balanced-performance".
 #
+## https://man.archlinux.org/man/tuned-profiles.7.en
+## https://man.archlinux.org/man/tuned.conf.5.en
+#
 # shellcheck source=/dev/null
 . /usr/lib/tuned/functions
 # shellcheck source=/dev/null

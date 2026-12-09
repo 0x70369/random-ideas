@@ -24,8 +24,11 @@
 //     umbriel_size: output size in logical pixels;
 //   - umbriel_workspace_axis: +1 towards the next workspace, -1 towards the
 //     previous one, on the x (horizontal) or y (vertical) component. It is
-//     only in Umbriel's source (src/workspace/workspace.cpp), not in the
-//     docs, so check it if a future version breaks the direction.
+//     only in Umbriel's source (src/workspace/workspace_group.cpp), not in
+//     the docs, so check it if a future version breaks the direction.
+//
+/// https://docs.noctalia.dev/umbriel/effects/
+/// https://github.com/noctalia-dev/umbriel/blob/b8694bb/src/workspace/workspace_group.cpp#L846
 //
 // While the far pane is smaller than the output, BACKDROP shows around it.
 

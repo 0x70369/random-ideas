@@ -9,6 +9,10 @@
 # sounds different from a plain CD player (peak extension can expand the
 # top 3 dB into 9 dB). Run it before 14, which deletes the FLACs: the
 # choice is final. Most CDs have no HDCD; then it only says so.
+#
+## https://man.archlinux.org/man/ffmpeg-filters.1.en
+## https://man.archlinux.org/man/metaflac.1.en
+## https://github.com/bp0/libhdcd
 
 # shellcheck source=common.bash
 source -- "$(dirname -- "${BASH_SOURCE[0]}")/common.bash"

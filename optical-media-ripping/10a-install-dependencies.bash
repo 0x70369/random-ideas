@@ -6,6 +6,11 @@
 # two commands: the tools, then, with --asdeps, the ones that are optional
 # dependencies of another package. lib32- versions are included where they
 # exist and build.
+#
+## https://github.com/Jguer/yay
+## https://aur.archlinux.org/packages/cyanrip
+## https://aur.archlinux.org/packages/libdvd-audio
+## https://github.com/complexlogic/rsgain
 
 # shellcheck source=common.bash
 source -- "$(dirname -- "${BASH_SOURCE[0]}")/common.bash"

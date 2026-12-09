@@ -7,6 +7,9 @@
 # The limits sit between alienware-balanced (55/86/160 W) and alienware-battery. They are a
 # starting point: compare the discharge rate in powertop with the other profiles and adjust.
 #
+## https://man.archlinux.org/man/tuned-profiles.7.en
+## https://man.archlinux.org/man/tuned.conf.5.en
+#
 # shellcheck source=/dev/null
 . /usr/lib/tuned/functions
 # shellcheck source=/dev/null

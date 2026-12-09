@@ -10,6 +10,8 @@
 #   UNKNOWN    could not tell (exit status 1)
 # Everything else, including the next step, goes to stderr, so
 # type=$(./11-identify-media.bash) captures only the token.
+#
+## https://man.archlinux.org/man/extra/libcdio/cd-info.1.en
 
 # shellcheck source=common.bash
 source -- "$(dirname -- "${BASH_SOURCE[0]}")/common.bash"

@@ -9,6 +9,9 @@
 # The limits are the lowest of the profiles; with turbo off
 # they mostly cap bursts. If the system stutters on light tasks, raise PL1 first.
 #
+## https://man.archlinux.org/man/tuned-profiles.7.en
+## https://man.archlinux.org/man/tuned.conf.5.en
+#
 # shellcheck source=/dev/null
 . /usr/lib/tuned/functions
 # shellcheck source=/dev/null

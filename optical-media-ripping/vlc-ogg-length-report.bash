@@ -32,6 +32,10 @@
 # Needs: vlc, ffmpeg, python3; oggz-validate/oggz-info (liboggz) and
 # opusenc (opus-tools) are optional (only their steps are skipped).
 # VLC refuses to run as root, so run this as a normal user.
+#
+## https://github.com/videolan/vlc/blob/master/modules/demux/oggseek.c
+## https://man.archlinux.org/man/oggz.1.en
+## https://man.archlinux.org/man/oggz-info.1.en
 
 set -euo pipefail
 shopt -s inherit_errexit

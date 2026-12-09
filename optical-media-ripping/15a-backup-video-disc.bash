@@ -11,6 +11,10 @@
 # The folder name is always asked (default: the volume label), since many
 # discs share labels like "DVD_VIDEO". No sudo: a root-run dvdbackup leaves
 # files your user cannot delete.
+#
+## https://man.archlinux.org/man/dvdbackup.1.en
+## https://man.archlinux.org/man/vcdxrip.1.en
+## https://man.archlinux.org/man/vcdxbuild.1.en
 
 # shellcheck source=common.bash
 source -- "$(dirname -- "${BASH_SOURCE[0]}")/common.bash"

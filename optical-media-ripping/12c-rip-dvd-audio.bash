@@ -6,6 +6,9 @@
 # to FLAC. dvda2wav decrypts CPPM only when given the drive (-c), and it
 # reads only titleset 1 (ATS_01); the script warns if there are more. It
 # asks before extracting, since libdvd-audio's MLP support is limited.
+#
+## https://aur.archlinux.org/packages/libdvd-audio
+## https://man.archlinux.org/man/flac.1.en
 
 # shellcheck source=common.bash
 source -- "$(dirname -- "${BASH_SOURCE[0]}")/common.bash"

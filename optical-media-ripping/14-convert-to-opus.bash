@@ -16,6 +16,11 @@
 #     skipped, so a rerun after adding a disc only tags the changed album.
 #   - rsgain: -o s (R128 tags at -23 LUFS, header gain 0) and -c p
 #     (clipping protection for positive gains).
+#
+## https://man.archlinux.org/man/opusenc.1.en
+## https://datatracker.ietf.org/doc/html/rfc7845
+## https://github.com/complexlogic/rsgain
+## https://man.archlinux.org/man/metaflac.1.en
 
 # shellcheck source=common.bash
 source -- "$(dirname -- "${BASH_SOURCE[0]}")/common.bash"
