@@ -256,9 +256,11 @@ export FIX_PY
 # fix_file FILE: repaginates FILE in place. Prints its output in one block.
 fix_file() {
     local f=$1 report status=0 before after errors
-    tmp="$(mktemp -p /temp --suffix=.opus)"
-    place="${f%/*}/.${f##*/}.fixtmp"
-    trap 'rm -f -- "${tmp}" "${place}"' EXIT
+    # Next to the original (same file system: the final rename is atomic),
+    # under a name that is not *.opus (a leftover is never taken for a
+    # track).
+    tmp="$(mktemp -p "${f%/*}" --suffix=.fixtmp .XXXXXX)"
+    trap 'rm -f -- "${tmp}"' EXIT
     report="$(python3 -I -c "${FIX_PY}" "${f}" "${tmp}" 2>&1)" || status=$?
     if (( status == 3 )); then
         echo "=== Already fine: ${f} ==="
@@ -281,11 +283,9 @@ fix_file() {
         printf '=== Failed (unchanged): %s ===\n%s\n' "${f}" "${report}" >&2
         exit 1
     fi
-    # Same file system as the original, so the rename is atomic.
-    cp -- "${tmp}" "${place}"
-    chmod --reference="${f}" -- "${place}"
-    touch -r "${f}" -- "${place}"
-    mv -f -- "${place}" "${f}"
+    chmod --reference="${f}" -- "${tmp}"
+    touch -r "${f}" -- "${tmp}"
+    mv -f -- "${tmp}" "${f}"
     printf '=== Fixed: %s ===\n%s, duration %s s\n' "${f}" "${report}" \
         "${after}"
 }

@@ -80,13 +80,22 @@ read_toc() {
     TRACK1_LSN="${TRACK1_LSN:-0}"
 }
 
-# check_dest DIR: refuses a folder that holds another disc's audio.
+# check_dest DIR: refuses a folder that holds anything (a leftover file,
+# such as an old rip log, belongs to another disc).
 check_dest() {
     local found
-    found="$(find "$1" \( -iname '*.wav' -o -iname '*.flac' \) -print \
-        -quit 2>/dev/null)" || true
+    found="$(find "$1" -mindepth 1 -print -quit 2>/dev/null)" || true
     [[ -z "${found}" ]] ||
-        die "'$1' holds audio from another disc; move it or pick a folder."
+        die "'$1' is not empty; move its contents or pick another folder."
+}
+
+# album_of DIR: the album folder of DIR (a "Disco N"/"Disc N"/"CD N" folder
+# belongs to its parent).
+album_of() {
+    local dir=$1
+    [[ ! "${dir##*/}" =~ ^(Disco|Disc|CD)[[:space:]_-]*[0-9]+$ ]] ||
+        dir="${dir%/*}"
+    printf '%s\n' "${dir}"
 }
 
 # need_disc_space PERCENT: stops unless /temp (RAM) has PERCENT % of the

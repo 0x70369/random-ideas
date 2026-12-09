@@ -14,7 +14,7 @@ use_device "${1:-}"
 set_drive_id
 
 # Last line on success: "Drive offset of +6 found (confidence: 13)!"
-output="$(cyanrip -d "${DEVICE}" -f 2>&1 | tee /dev/stderr)" || true
+output="$(cyanrip -d "${DEVICE}" -f 2>&1 | tee -a /dev/stderr)" || true
 offset="$(sed -nE 's/^Drive offset of ([+-]?[0-9]+) found.*/\1/p' \
     <<<"${output}" | tail -n 1)"
 

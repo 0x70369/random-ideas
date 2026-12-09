@@ -29,6 +29,7 @@ Each step exists as an independent Bash script (Unix philosophy: one script per 
 | `12b-rip-dvd-video.bash [device] [dest]` | Live-show DVD → FLAC per chapter | You pick the title(s) and the audio stream |
 | `12c-rip-dvd-audio.bash [device] [dest]` | DVD-Audio → FLAC | Confirms after showing the track list |
 | *(Picard)* | Tags and file tree | Graphical tool, by design |
+| `13-decode-hdcd.bash <dir>` | Finds HDCD FLACs and decodes them to 24-bit in place | Asks once per album that has HDCD; most CDs have none |
 | `14-convert-to-opus.bash <dir>` | FLAC → Opus in place, then R128 normalization tags (rsgain) | None |
 | `17-fix-opus-pages.bash <dir>` | Repairs older Opus files that VLC shows without a duration (lossless) | None |
 | `15a-backup-video-disc.bash [device] [dest]` | Bit-exact backup of a DVD-Video or VCD/SVCD | Asks the folder name |
@@ -39,10 +40,10 @@ Common behavior (the shared parts live in `common.bash`, next to the scripts; ev
 - Verbose flags are used wherever the tool offers one (`mkdir -v`, `mount -v`, `dvdbackup -v`, `ffmpeg -loglevel verbose`, ...).
 - On exit, `outcome-success.oga` plays on success and `dialog-error.oga` on failure. Both files must sit next to the scripts.
 - **Ctrl+C** (or `kill`) stops the script with an error status, so `dialog-error.oga` plays. Without this, a program that catches Ctrl+C and exits 0 would make bash simply carry on with the next command.
-- The rip scripts refuse to run if the destination still holds audio files from another disc, so two discs never get mixed.
+- The rip scripts refuse to run if the destination is not empty, so two discs never get mixed: any leftover (audio, or an old rip log that `12a` could read instead of the new one) belongs to another disc.
 - A missing program stops the script before it starts, pointing to `10a-install-dependencies.bash`.
 - Pressing Enter at a `[Y/n]` question means yes; closing the input (Ctrl+D) means no.
-- Temporary files and mount points are created inside `/temp`. Two exceptions write their temporary file next to the file they replace, then rename it over the original (an atomic replace on the same file system): the HDCD decoding in `14` and the repagination in `17`. A file is therefore never left half-written, even if the script is interrupted.
+- Temporary files and mount points are created inside `/temp`. Two exceptions write their temporary file next to the file they replace, then rename it over the original (an atomic replace on the same file system): the HDCD decoding in `13` and the repagination in `17`. A file is therefore never left half-written, even if the script is interrupted.
 - A disc mounted by a script (`11`, `12c`, `15a`) is unmounted on every exit, including errors and Ctrl+C.
 - **Logs:** the scripts keep none. To record a run, start it under `script` (util-linux): `script -q /temp/rip.log -c ./12a-rip-cd.bash`.
 - **Free space:** `/temp` is RAM. The DVD scripts compare the disc size with the free space first and stop before copying if it would not fit (`12b`, `15a`: disc + 10%; `12c`: 3× the disc, because decoded MLP can be about twice the disc size).
@@ -64,7 +65,8 @@ Common behavior (the shared parts live in `common.bash`, next to the scripts; ev
   | `read_toc` | Reads the disc mode and the audio/data tracks from the TOC |
   | `set_drive_id` | Builds the drive id and the path of its offset file |
   | `need_disc_space` | Stops if `/temp` cannot hold the disc |
-  | `check_dest` | Refuses a destination that already holds another disc's audio |
+  | `check_dest` | Refuses a destination that is not empty |
+  | `album_of` | Gives a folder's album folder (a `Disco N` folder belongs to its parent); used by `13` and `14` |
   | `mount_disc`, `unmount_disc`, `disc_dir` | Mount the disc, unmount it, find a folder on it |
   | `read_titles` | Reads the DVD title numbers to process |
   | `each` | Runs a function in parallel (see below) |
@@ -95,11 +97,11 @@ esac
 
 The same, by hand:
 ```bash
-yay -S --needed libcdio lib32-libcdio flac lib32-flac ffmpeg dvdbackup lsdvd ogmtools vcdimager picard opus-tools handbrake-cli cyanrip rsgain libdvd-audio && yay -S --needed --asdeps libdvdcss lib32-libdvdcss chromaprint
+yay -S --needed libcdio lib32-libcdio flac lib32-flac ffmpeg dvdbackup lsdvd ogmtools vcdimager picard opus-tools handbrake-cli cyanrip rsgain libdvd-audio python && yay -S --needed --asdeps libdvdcss lib32-libdvdcss chromaprint
 ```
 `libdvd-audio` is only needed for DVD-Audio discs. If `libdvd-audio` fails (its MLP support is weak and the project has been inactive since 2017), the proprietary, paid alternative is `dvdae-bin` (AUR).
 
-`eject` and `lsblk` come from `util-linux`, part of every Arch install. `17` needs `python3`, which is not listed separately: `picard` depends on `python`, so it is installed with it. If you ever remove Picard, install `python` explicitly.
+`eject` and `lsblk` come from `util-linux`, part of every Arch install. `python` is listed for `17` (written in Python where Bash cannot handle bytes); Picard pulls it in anyway, but a script should not depend on another package's dependencies.
 
 ### 0b. Drive read offset (once per drive)
 
@@ -319,6 +321,8 @@ Click **Make It So**.
 
 ## 4. Convert to Opus (`14-convert-to-opus.bash /temp/final`)
 
+First run `13-decode-hdcd.bash /temp/final` (4a): `14` deletes the FLACs, so HDCD can only be decoded before it.
+
 For each FLAC (stereo shown), in parallel, one process per core:
 ```bash
 metaflac --show-channels track.flac                       # 2 -> 512 kbit/s
@@ -340,30 +344,29 @@ rm -v track.flac      # only if the decode was clean and the lengths match
   - The Opus is decoded completely (`ffmpeg -v error -i file.opus -f null -`, which must print nothing).
   - Its duration (`ffprobe`) is compared with the FLAC's (`metaflac` total samples ÷ sample rate); they may differ by at most 0.1 s.
   
-  A FLAC whose length `metaflac` cannot give (total samples 0: a broken or truncated FLAC) also stays. An earlier version only checked the decode in that case and deleted the FLAC, even though a test showed the Opus held 0.02 s of audio.
+  A FLAC whose length is unknown (total samples 0 in STREAMINFO, which the format allows, e.g. when it was written to a pipe) also stays: there is nothing to compare the Opus with. cyanrip and `12b` write files with a known length, so this should not happen with your rips. Tested with an encoder that stops after 3 s: both a FLAC of known length and one of unknown length are kept, and the script exits with an error. An earlier version skipped the duration check for the second and deleted the 20 s FLAC, keeping a 3 s Opus.
 - Ctrl+C during an encode removes the half-written `.opus`; the FLAC stays. The cleanup is disarmed once the Opus is complete and checked, before the FLAC is deleted.
 - The FLAC is deleted only if the conversion succeeded. If any file failed (its `=== Failed` block says why), the script exits with an error before the normalization step, and the failed FLACs are kept.
 - One process per core: here the CPU, not the drive, is the bottleneck. Each file's output is printed in one block when it finishes.
 
-### 4a. HDCD (asked only when a disc has it)
+### 4a. HDCD (`13-decode-hdcd.bash /temp/final`, before `14`)
 
-HDCD hides about 20 bits of dynamic range inside a 16-bit CD stream; some CDs of the 1990s carry it. Before converting, `14` checks every 16-bit FLAC with ffmpeg's `hdcd` filter (in parallel; it decodes the file and reports `HDCD detected: yes/no`):
+HDCD hides about 20 bits of dynamic range inside a 16-bit CD stream; some CDs of the 1990s carry it. `13` checks every 16-bit stereo FLAC with ffmpeg's `hdcd` filter (in parallel; it decodes the file and reports `HDCD detected: yes/no`):
 ```bash
 ffmpeg -i track.flac -af hdcd -c:a pcm_s32le -f null - 2>&1 | grep 'HDCD detected'
 ```
-Only when an album has HDCD tracks does `14` ask, once per album, whether to decode them. Decoding restores the extended range the disc was mastered with, but sounds different from a plain CD player (peak extension can expand the top 3 dB into 9 dB) — and the FLACs are deleted after the conversion, so the choice is final. If yes, each HDCD track is decoded to a 24-bit FLAC that replaces the original, keeping tags and cover:
+Only when an album has HDCD tracks does `13` ask, once per album, whether to decode them; otherwise it says "No HDCD found" and changes nothing. Decoding restores the extended range the disc was mastered with, but sounds different from a plain CD player (peak extension can expand the top 3 dB into 9 dB) — and the FLACs are deleted after the conversion, so the choice is final. If yes, each HDCD track is decoded to a 24-bit FLAC that replaces the original, keeping tags and cover:
 ```bash
 ffmpeg -i track.flac -map 0 -c:v copy -af hdcd -c:a flac -compression_level 8 \
        -sample_fmt s32 -bits_per_raw_sample 24 -fflags +bitexact -flags:a +bitexact \
        -f flac .XXXXXX.hdcdtmp
 chmod --reference=track.flac .XXXXXX.hdcdtmp && mv -f .XXXXXX.hdcdtmp track.flac
 ```
-- **Where the decoded file goes:** it is written next to the original and renamed over it, which is atomic on the same file system, and it keeps the original's permissions.
-  - An earlier version wrote it in `/temp` and moved it to the album folder. Across file systems, `mv` copies the data, so an interruption could leave a truncated FLAC. That file also kept the 0600 permissions `mktemp` gives.
-  - The `.hdcdtmp` extension means a leftover from a killed run is never taken as a track.
+- **Where the decoded file goes:** it is written next to the original and renamed over it, which is atomic on the same file system (a move from `/temp` to the album folder would copy the data, and an interruption could leave a truncated FLAC), and it keeps the original's permissions. The `.hdcdtmp` extension means a leftover from a killed run is never taken as a track.
+- **Why a separate script:** it is the only interactive step of the conversion and it is rarely needed, so `14` runs without questions; and decoding HDCD is a FLAC → FLAC job of its own.
 - **Rerunning:** the decoded file no longer has HDCD codes, so a rerun does not ask again.
-- **No terminal:** if there is no terminal to answer on, `14` stops before converting anything.
-- **Tests:** the decoding was tested with the HDCD samples of libhdcd's test suite; the replacement (tags, cover and permissions kept) with a plain 16-bit FLAC.
+- **No terminal:** if there is no terminal to answer on, `13` stops before decoding anything.
+- **Tests:** with the HDCD samples of libhdcd's test suite (`hdcd.wav`, `hdcd-all.wav`) in a `Disco 1` folder next to a plain album: only the HDCD album was asked about, both files became 24-bit with their tags and permissions kept, and a rerun found no HDCD.
 
 At the end `/temp/final` holds only `.opus` files in the `Artist(s)/Album - Year/[Disco N/]NN - Title.opus` tree, ready to be moved off the tmpfs.
 
@@ -385,7 +388,7 @@ rsgain custom -a -s i -c p -o s "/temp/final/Artist/Album - Year"/*.opus
 
 ### 4c. Repairing older Opus files (`17-fix-opus-pages.bash <dir>`)
 
-For Opus files encoded with opusenc's default page size (everything from the older `0x` scripts and from `14` before `--max-delay`). It is lossless: the Opus packets are copied byte for byte and only regrouped into pages of about 4 KB; the header pages (OpusHead, OpusTags with tags and cover) are copied unchanged; the granule positions are recomputed from the packets (RFC 6716 frame sizes) and checked against the original pages, keeping the original end trimming. Before replacing a file it checks: same packets, same final granule, valid CRCs, same duration in `ffprobe`, clean `ffmpeg` decode. The new file is written next to the original (`.<name>.fixtmp`; not `*.opus`, so a leftover from a killed run is never taken as a track), checked, and renamed over it (atomic), keeping permissions and date. If the folder is not writable, the file is reported as failed and left unchanged. Files already with small pages are skipped; unusual files (chained streams, trailing data, mismatching timing) are reported and left untouched. ffmpeg cannot do this remux: it refuses the embedded cover. Tested: decoded audio identical (MD5), tags/cover/R128/pre-skip identical, VLC shows the duration.
+For Opus files encoded with opusenc's default page size (everything from the older `0x` scripts and from `14` before `--max-delay`). It is lossless: the Opus packets are copied byte for byte and only regrouped into pages of about 4 KB; the header pages (OpusHead, OpusTags with tags and cover) are copied unchanged; the granule positions are recomputed from the packets (RFC 6716 frame sizes) and checked against the original pages, keeping the original end trimming. Before replacing a file it checks: same packets, same final granule, valid CRCs, same duration in `ffprobe`, clean `ffmpeg` decode. The new file is written straight next to the original (`.XXXXXX.fixtmp`; not `*.opus`, so a leftover from a killed run is never taken as a track), checked, and renamed over it (atomic), keeping permissions and date. If a folder is not writable, every file in it is reported as failed (even one with small pages already) and left unchanged. Files already with small pages are skipped; unusual files (chained streams, trailing data, mismatching timing) are reported and left untouched. ffmpeg cannot do this remux: it refuses the embedded cover. Tested: decoded audio identical (MD5), tags/cover/R128/pre-skip identical, VLC shows the duration.
 
 The VLC bug itself is described in `vlc-bug-report.md`, ready to be filed at https://code.videolan.org/videolan/vlc/-/issues. `vlc-ogg-length-report.bash` collects the data for it (page layout, the length VLC reports, SHA-256 of the decoded audio): `vlc-ogg-length-report.bash -r DIR BAD.opus GOOD.opus` compares a file VLC fails on (A), its copy repaginated by `17` (C; `17` and `common.bash` must sit next to it) and a file it reads fine (B); `--generate DIR` builds a reproducer from pink noise.
 
@@ -470,6 +473,7 @@ HandBrakeCLI --verbose=2 -i "/temp/video-backup/Movie Name" -t N \
 | `dvda2wav` | No | Single-threaded tool |
 | `flac` (WAV→FLAC, DVD-Audio) | Yes, per file | Each track is independent |
 | Picard (Scan) | Already parallel internally | — |
+| HDCD check and decoding (`13`) | Yes, per file | Each track is independent |
 | `opusenc` (FLAC→Opus) | Yes, per file | The largest real CPU load of the whole pipeline |
 | `rsgain` (R128 tags) | Yes, per album | Album gain needs all of an album's files in one run |
 | HandBrake (x265) | Already multithreaded | x265 uses all cores on its own |
@@ -493,6 +497,7 @@ HandBrakeCLI --verbose=2 -i "/temp/video-backup/Movie Name" -t N \
 - cyanrip log format (AccurateRip summary, ripping errors): https://github.com/cyanreg/cyanrip/blob/v0.9.3.1/src/cyanrip_log.c
 - HDCD (Hydrogenaudio Wiki): https://wiki.hydrogenaud.io/index.php?title=HDCD
 - FFmpeg hdcd filter: https://ayosec.github.io/ffmpeg-filters-docs/7.0/Filters/Audio/hdcd.html
+- RFC 9639 — FLAC (STREAMINFO: total samples 0 = unknown): https://www.rfc-editor.org/rfc/rfc9639.html
 - libhdcd (test samples): https://github.com/bp0/libhdcd
 - opusenc(1) (`--max-delay`): https://opus-codec.org/docs/opus-tools/opusenc.html
 - VLC `Oggseek_ProbeEnd`: https://github.com/videolan/vlc/blob/master/modules/demux/oggseek.c

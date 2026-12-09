@@ -13,6 +13,6 @@ source -- "$(dirname -- "${BASH_SOURCE[0]}")/common.bash"
 need yay
 yay -S --needed libcdio lib32-libcdio flac lib32-flac ffmpeg dvdbackup \
     lsdvd ogmtools vcdimager picard opus-tools handbrake-cli cyanrip \
-    rsgain libdvd-audio
+    rsgain libdvd-audio python
 yay -S --needed --asdeps libdvdcss lib32-libdvdcss chromaprint
 echo "Next, once per drive: ./10b-find-drive-offset.bash"

@@ -5,12 +5,10 @@
 # Converts every FLAC in a tree to Opus in place, at 256 kbit/s per channel
 # (the codec's ceiling), keeping the tags and cover Picard embedded, then
 # writes the R128 loudness tags of RFC 7845 with rsgain. The audio itself is
-# never normalized: players that read the tags even out the volume.
-#   - HDCD: 16-bit stereo FLACs are checked for HDCD codes. For each album
-#     that has them you choose whether to decode them (to 24-bit) first;
-#     the choice is final, since the FLACs are deleted afterwards.
+# never normalized: players that read the tags even out the volume. HDCD
+# must be decoded before, with 13-decode-hdcd.bash.
 #   - Each FLAC is deleted only after its Opus decodes cleanly and lasts as
-#     long (within 0.1 s).
+#     long (within 0.1 s); a FLAC of unknown length is kept.
 #   - Small Ogg pages (--max-delay = 32000 / bitrate, at least 20 ms), so
 #     VLC 3 finds the duration.
 #   - Album gain per album: a "Disco N"/"Disc N"/"CD N" folder counts with
@@ -26,41 +24,6 @@ source -- "$(dirname -- "${BASH_SOURCE[0]}")/common.bash"
 src=$1
 [[ -d "${src}" ]] || die "'${src}' is not a folder."
 need metaflac opusenc ffmpeg ffprobe rsgain
-
-# album_of DIR: the album folder of DIR (a disc folder belongs to its
-# parent).
-album_of() {
-    local dir=$1
-    [[ ! "${dir##*/}" =~ ^(Disco|Disc|CD)[[:space:]_-]*[0-9]+$ ]] ||
-        dir="${dir%/*}"
-    printf '%s\n' "${dir}"
-}
-
-# hdcd_check FILE: prints FILE if it holds HDCD codes. Only CD audio
-# (16-bit stereo) can; ffmpeg's hdcd filter accepts nothing else.
-hdcd_check() {
-    local format report
-    format="$(metaflac --show-bps --show-channels "$1" | paste -sd ' ')"
-    [[ "${format}" == "16 2" ]] || return 0
-    report="$(ffmpeg -nostdin -hide_banner -nostats -i "$1" -af hdcd \
-        -c:a pcm_s32le -f null - 2>&1)"
-    [[ "${report}" != *"HDCD detected: yes"* ]] || printf '%s\n' "$1"
-}
-
-# hdcd_decode FILE: decodes HDCD to 24-bit in place, tags and cover kept.
-# The result is written next to FILE, under a name that is not *.flac (a
-# leftover is never taken for a track), then renamed over it.
-hdcd_decode() {
-    tmp="$(mktemp -p "${1%/*}" --suffix=.hdcdtmp .XXXXXX)"
-    trap 'rm -f -- "${tmp}"' EXIT
-    ffmpeg -nostdin -v error -y -i "$1" -map 0 -c:v copy -af hdcd \
-        -c:a flac -compression_level 8 -sample_fmt s32 \
-        -bits_per_raw_sample 24 -fflags +bitexact -flags:a +bitexact \
-        -f flac "${tmp}"
-    chmod --reference="$1" -- "${tmp}"
-    mv -f -- "${tmp}" "$1"
-    echo "HDCD decoded: $1"
-}
 
 # to_opus FILE: encodes FILE to Opus next to it, checks the Opus, then
 # deletes FILE. Prints its output in one block, so parallel jobs do not
@@ -85,8 +48,9 @@ to_opus() {
         hz="$(metaflac --show-sample-rate "${f}")"
         opus_s="$(ffprobe -v error -show_entries format=duration \
             -of csv=p=0 "${out}")"
-        if (( samples > 0 )) && ! awk -v n="${samples}" -v r="${hz}" \
-                -v o="${opus_s}" \
+        if (( samples == 0 )); then
+            problem="FLAC length unknown: the Opus cannot be checked"
+        elif ! awk -v n="${samples}" -v r="${hz}" -v o="${opus_s}" \
                 'BEGIN { d = n / r - o; exit !(d <= 0.1 && d >= -0.1) }'
         then
             problem="FLAC and Opus durations differ (Opus: ${opus_s} s)"
@@ -133,39 +97,6 @@ opus="$(find "${src}" -type f -iname '*.opus' -print -quit)"
 (( total > 0 )) || [[ -n "${opus}" ]] || die "no FLAC or Opus in '${src}'."
 
 if (( total > 0 )); then
-    echo "Checking ${total} FLAC file(s) for HDCD..."
-    hdcd="$(find "${src}" -type f -iname '*.flac' -print0 | each hdcd_check |
-        sort)"
-    decode=()
-    if [[ -n "${hdcd}" ]]; then
-        mapfile -t hdcd_files <<<"${hdcd}"
-        declare -A count=()
-        for f in "${hdcd_files[@]}"; do
-            album="$(album_of "${f%/*}")"
-            count["${album}"]=$(( ${count["${album}"]:-0} + 1 ))
-        done
-        for album in "${!count[@]}"; do
-            echo
-            echo "HDCD in ${count["${album}"]} track(s) of: ${album}"
-            echo "  Decoding restores the dynamic range it was mastered with,"
-            echo "  but sounds different from a plain CD player (peak"
-            echo "  extension can expand the top 3 dB into 9 dB)."
-            reply=""
-            until [[ "${reply}" =~ ^[YyNn]$ ]]; do
-                read -rp "  Decode HDCD for this album? [y/n] " reply ||
-                    die "no answer; nothing was converted."
-            done
-            [[ "${reply}" =~ ^[Yy]$ ]] || continue
-            for f in "${hdcd_files[@]}"; do
-                a="$(album_of "${f%/*}")"
-                [[ "${a}" != "${album}" ]] || decode+=("${f}")
-            done
-        done
-    fi
-    if (( ${#decode[@]} > 0 )); then
-        printf '%s\0' "${decode[@]}" | each hdcd_decode
-    fi
-
     echo "Converting ${total} FLAC file(s)..."
     find "${src}" -type f -iname '*.flac' -print0 | each to_opus
 fi
