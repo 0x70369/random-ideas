@@ -1,4 +1,5 @@
 # ~/.config/topgrade.toml
+## https://github.com/topgrade-rs/topgrade/blob/main/config.example.toml
 
 [misc]
 # Topgrade itself is updated by yay, like any other package

@@ -1,3 +1,8 @@
+# Sign memtest86+ with the MOK after each update, so that shim boots it
+# with Secure Boot on
+## https://wiki.archlinux.org/title/Unified_Extensible_Firmware_Interface/Secure_Boot
+## https://man.archlinux.org/man/alpm-hooks.5
+
 [Trigger]
 Operation = Install
 Operation = Upgrade

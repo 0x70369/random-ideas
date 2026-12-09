@@ -1,6 +1,8 @@
 #
 # /etc/bash.bashrc
 #
+## https://wiki.archlinux.org/title/Bash
+## https://man.archlinux.org/man/bash.1#INVOCATION
 
 # If not running interactively, don't do anything
 [[ $- != *i* ]] && return

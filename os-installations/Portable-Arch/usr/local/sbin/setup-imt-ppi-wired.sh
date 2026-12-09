@@ -11,6 +11,10 @@
 #
 # Usage (as root): setup-imt-ppi-wired.sh IPV4_ADDRESS [PROFILE_NAME]
 #   e.g. setup-imt-ppi-wired.sh 10.2.29.218
+#
+## https://wiki.archlinux.org/title/NetworkManager
+## https://man.archlinux.org/man/nmcli.1
+## https://man.archlinux.org/man/nm-settings-nmcli.5
 
 set -eu
 

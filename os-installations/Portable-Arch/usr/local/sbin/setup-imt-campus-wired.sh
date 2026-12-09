@@ -15,6 +15,10 @@
 # their setting can stay on other networks.
 #
 # Usage (as root): setup-imt-campus-wired.sh [PROFILE_NAME]
+#
+## https://wiki.archlinux.org/title/NetworkManager
+## https://man.archlinux.org/man/nmcli.1
+## https://man.archlinux.org/man/nm-settings-nmcli.5
 
 set -eu
 

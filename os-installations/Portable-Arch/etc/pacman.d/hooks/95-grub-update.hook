@@ -1,3 +1,9 @@
+# Regenerate GRUB's menu when a kernel changes, and also reinstall GRUB
+# when grub changes (NeedsTargets: grub-update.sh reads the matched
+# packages on stdin)
+## https://wiki.archlinux.org/title/GRUB
+## https://man.archlinux.org/man/alpm-hooks.5
+
 [Trigger]
 Type = Package
 Operation = Install

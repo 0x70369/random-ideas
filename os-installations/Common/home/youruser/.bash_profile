@@ -3,6 +3,8 @@
 #
 # ~/.bash_profile
 #
+## https://wiki.archlinux.org/title/Bash
+## https://man.archlinux.org/man/bash.1#INVOCATION
 
 # DON'T CHANGE THIS FILE
 # Add or edit files in ~/.config/bashprofile.d instead.

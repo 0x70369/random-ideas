@@ -10,6 +10,8 @@
 " Not set here because they are already Neovim's defaults: nocompatible,
 " hlsearch, incsearch, autoindent, ttyfast, "filetype plugin indent on" and
 " "syntax on". See :help nvim-defaults
+"" https://neovim.io/doc/user/vim_diff.html#nvim-defaults
+"" https://wiki.archlinux.org/title/Neovim
 set showmatch               " show matching
 set ignorecase              " case insensitive
 set tabstop=4               " number of columns occupied by a tab

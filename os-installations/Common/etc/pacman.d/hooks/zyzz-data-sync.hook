@@ -1,4 +1,8 @@
-# Force disks to sync to reduce the risk of data corruption
+# Force disks to sync to reduce the risk of data corruption.
+# Hooks run in alphabetical order of their file names: "zyzz" runs last.
+## https://wiki.archlinux.org/title/Pacman
+## https://man.archlinux.org/man/alpm-hooks.5
+## https://man.archlinux.org/man/sync.1
 
 [Trigger]
 Operation = Install

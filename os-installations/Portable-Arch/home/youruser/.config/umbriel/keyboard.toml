@@ -1,6 +1,8 @@
 # Included by config.toml: Brazilian, British and French layouts; Alt + Shift
 # switches between them. No model: this system boots on any machine. Keep the
 # layouts in sync with the greeter, kmscon and vconsole.conf.
+## https://docs.noctalia.dev/umbriel/configuration/
+## https://man.archlinux.org/man/xkeyboard-config.7
 [input.keyboard]
 layout = "br,gb,fr"
 numlock_toggle = true

@@ -1,4 +1,6 @@
 # Included by config.toml: this machine's keyboard (Brazilian ABNT2).
+## https://docs.noctalia.dev/umbriel/configuration/
+## https://man.archlinux.org/man/xkeyboard-config.7
 [input.keyboard]
 layout = "br"
 model = "abnt2"
