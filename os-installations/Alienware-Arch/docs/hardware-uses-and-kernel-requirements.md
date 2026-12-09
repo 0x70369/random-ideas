@@ -1,6 +1,6 @@
 # Alienware m16 R1 — Hardware, uses and kernel configuration requirements
 
-Document last updated: 2026-11-13
+Document last updated: 2026-12-09
 
 This document describes the system as it should be (Arch Linux reinstalled with the repository's scripts, and the `linux-tkg` kernel built with the `alienware.myfrag` fragment). The fragment's comments cite the section numbers used here.
 
@@ -18,13 +18,14 @@ This document describes the system as it should be (Arch Linux reinstalled with 
 - Everything in use on the laptop must be kept: a driver bound to a device, a loaded module, or an interface some program uses. The only declared exception is the Micron SSD (see 8). Modules that load only because another option in the configuration requires them, with no device on this laptop, don't count as in use.
 - If the Kconfig shows that an option to be disabled is selected by another one that stays on ("Selected by"), respect the dependency and tell the user.
 
+**References:** [Kconfig](https://docs.kernel.org/kbuild/kconfig.html)
+
 ## 1. General identification
 
 - Model: Alienware m16 R1 (Dell / Alienware), SKU / Platform ID 0BFB
 - Motherboard: Dell 00DK46, rev. A00
-- Service Tag: REMOVED
 - BIOS 1.36.0 (2026-10-22), installed on 2026-11-11 in place of 1.34.0. The hidden menu is byte-for-byte identical to 1.34.0's; what changes is the Intel ME (16.1.40.2765 → 16.1.42.2872), the EC package (1.15.0 → 1.16.0), the BIOS Connect network drivers and security modules (cryptography, TPM, variables and Dell's WMI). The embedded microcode is still 0x133
-- System: Arch Linux with KDE Plasma
+- System: Arch Linux with the Umbriel compositor and the Noctalia shell
 - Boot: `systemd-boot` with UKIs, through shim (18)
 - Kernels: `linux-tkg` (the custom one) and, as fallbacks, `linux` and `linux-zen`, all with the `nvidia` (615.78.08) and `looking-glass` (B7) DKMS modules
 
@@ -88,6 +89,8 @@ A firmware reset (loading the defaults) returns every changed setting below to D
 - Hybrid Graphics: enabled (without it the dGPU drives every display and never powers off)
 - Discrete Graphics Controller Direct Output Mode: enabled (for the lowest latency between the dGPU and external monitors); with an external monitor connected, the dGPU stays awake
 
+**References:** [Smokeless UMAF](https://github.com/DavidS95/Smokeless_UMAF) · [ArchWiki: User:0xMrRobot/Alienware m16 R1](https://wiki.archlinux.org/title/User:0xMrRobot/Alienware_m16_R1)
+
 ## 1B. Kernel command line
 
 Assembled from `/etc/cmdline.d/` and embedded in the UKI; it applies to all three kernels. One file per line:
@@ -110,6 +113,8 @@ miscellaneous.conf loglevel=7
 - `threadirqs`: threaded interrupt handlers, for low-latency audio
 - `efi_pstore.pstore_disable=0`: turns on pstore's EFI backend in `linux` and `linux-zen`, whose configuration disables it by default; redundant in `linux-tkg`
 - related sysctl: `kernel.sysrq = 1` (`/etc/sysctl.d/sysrq.conf`, see 33.6)
+
+**References:** [Kernel parameters](https://docs.kernel.org/admin-guide/kernel-parameters.html) · [Kernel parameters](https://wiki.archlinux.org/title/Kernel_parameters) · [Unified kernel image](https://wiki.archlinux.org/title/Unified_kernel_image)
 
 ## 2. CPU and platform
 
@@ -326,12 +331,16 @@ $ lspci -PPknnQ
 	Kernel modules: r8169
 ```
 
+**References:** [ACPI](https://docs.kernel.org/firmware-guide/acpi/index.html) · [Intel HFI](https://docs.kernel.org/arch/x86/intel-hfi.html)
+
 ## 3. Memory
 
 - 32 GB DDR5: 2 × 16 GB SK hynix `HMCG78AGBSA095N` (JEDEC code `80AD`), DDR5-5600, running at 5600 MT/s
 - Non-ECC modules: `ie31200_edac` (the host bridge's candidate) has nothing to report and goes
 - Double refresh when the RAM gets hot, set in the firmware (REFRESH_2X_MODE)
 - The kernel is compiled in tmpfs (`/tmp/kernel-build`, 42 GiB), so RAM/swap matter to the build workflow
+
+**References:** [EDAC](https://docs.kernel.org/driver-api/edac.html)
 
 ## 4. GPUs
 
@@ -342,7 +351,7 @@ $ lspci -PPknnQ
 
 ### Internal display
 
-- `eDP-1`, 2560×1600, with 60.01 Hz and 240.02 Hz modes (the preferred one); 1.25 scaling in Plasma
+- `eDP-1`, 2560×1600, with 60.01 Hz and 240.02 Hz modes (the preferred one); 1.25 scaling in Umbriel (`config.toml`)
 - no VRR, HDR or wide color gamut (KScreen: "incapable")
 - no PSR (Panel Self Refresh): debugfs's `i915_edp_psr_status` and `eDP-1/i915_psr_sink_status` answer "No such device", which `i915` does when the panel doesn't declare PSR support. Without PSR, the iGPU reads the framebuffer and sends a picture to the panel every frame, even when the screen is still, which limits the package's idle states (32A.15)
 - brightness controlled by `nvidia_wmi_ec_backlight`
@@ -378,6 +387,8 @@ options nvidia NVreg_RegistryDwords="OverrideMaxPerf=0x1" NVreg_UseKernelSuspend
 **Kernel requirements:** PCI runtime PM, D3cold through ACPI, suspend/hibernate, and whatever `nvidia-open-dkms` needs to build (DRM/KMS). `nvidia` also needs `NUMA`, `MEMORY_HOTPLUG`, `ZONE_DEVICE` and `DEVICE_PRIVATE`, which stay.
 
 **`nvidia-uvm`'s HMM:** it is only built with HMM (CUDA accessing memory allocated with plain `malloc`) if `HMM_MIRROR` and `DEVICE_PRIVATE` are on. `HMM_MIRROR` has no prompt of its own in the Kconfig, and in this configuration only `DRM_XE` (through `DRM_GPUSVM`) selects it. With `xe` out, HMM goes; OpenCL, NVENC/NVDEC, Vulkan, NVML and PRIME don't use it. If it is ever needed, `CONFIG_DRM_XE=m` brings it back (`xe` builds, but doesn't bind to the iGPU without `force_probe`).
+
+**References:** [i915](https://docs.kernel.org/gpu/i915.html) · [NVIDIA open GPU kernel modules](https://github.com/NVIDIA/open-gpu-kernel-modules) · [NVIDIA](https://wiki.archlinux.org/title/NVIDIA)
 
 ## 5. Audio
 
@@ -416,6 +427,8 @@ options nvidia NVreg_RegistryDwords="OverrideMaxPerf=0x1" NVreg_UseKernelSuspend
 - the ALSA sequencer (`SND_SEQUENCER`), used by PipeWire for MIDI
 - Intel/Realtek HDA, Intel and NVIDIA HDMI/DP
 - Bluetooth audio
+
+**References:** [ALSA SoC](https://docs.kernel.org/sound/soc/index.html) · [HD-Audio](https://docs.kernel.org/sound/hd-audio/notes.html) · [Advanced Linux Sound Architecture](https://wiki.archlinux.org/title/Advanced_Linux_Sound_Architecture)
 
 ## 6. Network
 
@@ -460,6 +473,8 @@ options nvidia NVreg_RegistryDwords="OverrideMaxPerf=0x1" NVreg_UseKernelSuspend
 - the other qdiscs/classifiers/actions go
 - TCP: only CUBIC, built in and the default (the default must be built in); the other algorithms go
 
+**References:** [Wi-Fi drivers](https://docs.kernel.org/networking/device_drivers/wifi/index.html) · [NetworkManager](https://wiki.archlinux.org/title/NetworkManager)
+
 ## 7. USB-A, USB-C and Thunderbolt
 
 ### Controllers
@@ -492,6 +507,8 @@ Autosuspend: Bluetooth and the webcam have `power/control=auto`; the internal ke
 - DisplayPort Alt Mode
 - monitors over USB-C/HDMI/miniDP
 - Thunderbolt docks/hubs and devices
+
+**References:** [Thunderbolt](https://docs.kernel.org/admin-guide/thunderbolt.html) · [USB](https://docs.kernel.org/driver-api/usb/index.html)
 
 ## 8. Internal storage
 
@@ -578,16 +595,22 @@ MODULES_DECOMPRESS="yes"
 - APST on for both NVMe drives and ASPM L1 with L1.1/L1.2 on both links; the Micron, though unused, doesn't block idle states. Don't change latency/APST without need
 - keep NVMe hwmon
 
+**References:** [Btrfs](https://docs.kernel.org/filesystems/btrfs.html) · [dm-crypt](https://docs.kernel.org/admin-guide/device-mapper/dm-crypt.html) · [zswap](https://docs.kernel.org/admin-guide/mm/zswap.html) · [Hibernation](https://docs.kernel.org/power/swsusp.html) · [Btrfs](https://wiki.archlinux.org/title/Btrfs) · [Dm-crypt](https://wiki.archlinux.org/title/Dm-crypt)
+
 ## 9. SD reader
 
 - `6c:00.0` Realtek RTS525A [10ec:525a], `rtsx_pci` driver
 - Keep `rtsx_pci`, `rtsx_pci_sdmmc` and `mmc_block` (needed to read a card). The reader isn't eMMC: `RPMB` goes
+
+**References:** [MMC/SD](https://docs.kernel.org/driver-api/mmc/index.html)
 
 ## 10. Webcam
 
 - Built-in webcam, Realtek `0bda:555d`, used by the user
 
 **Keep:** media camera, media USB, UVC and UVC input events.
+
+**References:** [UVC](https://docs.kernel.org/userspace-api/media/drivers/uvcvideo.html)
 
 ## 11. Keyboard, mouse, touchpad and HID
 
@@ -621,6 +644,8 @@ USB mice and keyboards: Logitech K230, Logitech M280/M320/M275, Logitech Unifyin
 
 **Keep:** generic HID, USB HID, Logitech HID, DJ and HID++, RGB peripherals.
 
+**References:** [HID](https://docs.kernel.org/hid/index.html) · [Libinput](https://wiki.archlinux.org/title/Libinput)
+
 ## 12. Gamepads
 
 **Use:**
@@ -642,6 +667,8 @@ USB mice and keyboards: Logitech K230, Logitech M280/M320/M275, Logitech Unifyin
 - `uinput`: Steam Input creates virtual controllers through `/dev/uinput`
 
 Don't confuse gamepads with Remote Controller/LIRC/IR: `LIRC`, `RC_CORE` and remote control passthrough over HDMI-CEC (`MEDIA_CEC_RC`) go; `i915`'s CEC stays.
+
+**References:** [xpad](https://docs.kernel.org/input/devices/xpad.html) · [Joystick](https://docs.kernel.org/input/joydev/joystick.html)
 
 ## 13. Arduino, ESP32 and Raspberry Pi
 
@@ -666,6 +693,8 @@ RPi     -> USB serial and/or USB networking
 
 **Keep:** Raspberry Pi USB gadget/network, CDC Ethernet, CDC NCM, RNDIS host, ASIX AX88179, Realtek RTL8152/8153, iPhone (`ipheth`) and Android USB Ethernet. `cdc_subset` (old USB adapters) goes.
 
+**References:** [USB serial](https://docs.kernel.org/usb/usb-serial.html) · [Arduino](https://wiki.archlinux.org/title/Arduino)
+
 ## 14. Phones
 
 - Connects Android and iPhone/iOS: keep the matching USB networking
@@ -676,6 +705,8 @@ RPi     -> USB serial and/or USB networking
 - Canon E4210, over the network: `ipps://248FC3000000.local:631/ipp/print` (CUPS, discovered through Avahi's mDNS), with SANE
 - IPP-USB isn't used; `USB_PRINTER` stays as a module for an occasional USB printer
 - keep multicast/mDNS
+
+**References:** [CUPS](https://wiki.archlinux.org/title/CUPS) · [SANE](https://wiki.archlinux.org/title/SANE) · [Avahi](https://wiki.archlinux.org/title/Avahi)
 
 ## 16. Virtualization
 
@@ -701,6 +732,8 @@ RPi     -> USB serial and/or USB networking
 
 **Crucial rule:** the kernel is the physical host, not the guest. Don't enable VirtIO/Xen/Hyper-V/VMware frontends just because the host runs VMs. The system doesn't use Xen.
 
+**References:** [KVM](https://docs.kernel.org/virt/kvm/index.html) · [VFIO](https://docs.kernel.org/driver-api/vfio.html) · [Looking Glass](https://github.com/gnif/LookingGlass) · [Libvirt](https://wiki.archlinux.org/title/Libvirt) · [PCI passthrough via OVMF](https://wiki.archlinux.org/title/PCI_passthrough_via_OVMF)
+
 ## 17. Games
 
 **Uses:** Steam, Proton, Wine, emulation, gamepads (12), NVIDIA, a gaming VM with passthrough.
@@ -711,6 +744,8 @@ RPi     -> USB serial and/or USB networking
 - vsyscall page emulation goes (`X86_VSYSCALL_EMULATION`): only static glibc binaries from before 2011 use it
 
 **Requirements:** avoid unnecessary latency and overhead; keep peripherals and HDMI/miniDP/USB-C.
+
+**References:** [Steam](https://wiki.archlinux.org/title/Steam) · [Gaming](https://wiki.archlinux.org/title/Gaming)
 
 ## 18. Secure Boot, UKI and signing
 
@@ -738,6 +773,8 @@ Don't break Secure Boot when modularizing boot drivers.
 
 **Display at boot:** the LUKS password prompt (`sd-encrypt`) appears before the GPU driver loads, through the UEFI framebuffer (`simple-framebuffer` via `simpledrm`, 33.3).
 
+**References:** [Module signing](https://docs.kernel.org/admin-guide/module-signing.html) · [EFI stub](https://docs.kernel.org/admin-guide/efi-stub.html) · [Secure Boot](https://wiki.archlinux.org/title/Unified_Extensible_Firmware_Interface/Secure_Boot) · [Unified kernel image](https://wiki.archlinux.org/title/Unified_kernel_image)
+
 ## 19. TPM 2.0
 
 ```text
@@ -754,6 +791,8 @@ MODALIAS=acpi:INTC6001:MSFT0101:
 - `TCG_TPM=m` and `TCG_CRB=m`: the `sd-encrypt` hook puts `tpm_crb` and `tpm` in the UKI (filtered by autodetect, 33.3); `MODULES` isn't needed
 - `/dev/tpmrm0` (the kernel's resource manager) is passed to the bare-metal Windows 11 VM (16)
 - the physical TPM is used by systemd (measurements, `systemd-creds`, used in the hotspot script) and by Windows' BitLocker
+
+**References:** [TPM](https://docs.kernel.org/security/tpm/index.html) · [Trusted Platform Module](https://wiki.archlinux.org/title/Trusted_Platform_Module)
 
 ## 20. Watchdog
 
@@ -775,9 +814,13 @@ Found a Intel PCH TCO device, Version=6, TCOBASE=0x0400, heartbeat=30 sec, noway
 - hard lockup detector through a PMU counter (`NMI watchdog: Enabled. Permanently consumes one hw-PMU counter.`), separate from iTCO
 - the `tuned` profiles turn it on and off at runtime, so the support stays built (32A.9)
 
+**References:** [Watchdog API](https://docs.kernel.org/watchdog/watchdog-api.html) · [Lockup watchdogs](https://docs.kernel.org/admin-guide/lockup-watchdogs.html)
+
 ## 21. Intel Integrated Sensor Hub
 
 - `00:12.0` [8086:7a78], `intel_ish_ipc` driver, with `intel_ishtp` and `intel_ishtp_hid` (`hid_sensor_hub`/`hid_sensor_custom` sensors); keep the path
+
+**References:** [Intel ISH](https://docs.kernel.org/hid/intel-ish-hid.html) · [HID sensors](https://docs.kernel.org/hid/hid-sensor.html)
 
 ## 22. DPTF / Intel thermal
 
@@ -797,6 +840,8 @@ Found a Intel PCH TCO device, Version=6, TCOBASE=0x0400, heartbeat=30 sec, noway
 - thermald disabled (32)
 - generic ACPI thermal zone (the firmware's Platform Thermal Configuration, at its defaults): critical trip point at 119 °C (the kernel shuts the system down), passive trip points off (the kernel doesn't slow the CPU because of it; throttling comes from the TCC at 100 °C) and active trip points without effect, since there is no ACPI fan
 
+**References:** [Intel DPTF](https://docs.kernel.org/driver-api/thermal/intel_dptf.html) · [Thermal sysfs](https://docs.kernel.org/driver-api/thermal/sysfs-api.html) · [thermald](https://github.com/intel/thermal_daemon)
+
 ## 23. HWMON
 
 | Source | Driver | What it exposes |
@@ -814,16 +859,22 @@ Found a Intel PCH TCO device, Version=6, TCOBASE=0x0400, heartbeat=30 sec, noway
 - all of them stay, including `dell_wmi_ddv` and `alienware_wmi`'s hwmon, which repeat data from `dell_smm_hwmon`; `HWMON` core as a module
 - legacy `/proc/i8k` (`I8K`) goes
 
+**References:** [hwmon sysfs](https://docs.kernel.org/hwmon/sysfs-interface.html) · [coretemp](https://docs.kernel.org/hwmon/coretemp.html) · [dell-wmi-ddv](https://docs.kernel.org/wmi/devices/dell-wmi-ddv.html)
+
 ## 24. Dell/Alienware WMI
 
 - `dell_wmi`, `alienware_wmi`, `dell_smbios` (with `dcdbas`), `dell_wmi_sysman` (BIOS settings through `firmware-attributes`), `dell_wmi_ddv` (sensors, 23), `nvidia_wmi_ec_backlight` (brightness)
 - `alienware_wmi` provides the `platform_profile` used by the tuned profiles (32A.3)
 - WMI GUIDs: Alienware's WMAX (`A70591CE-…`) and Dell SMBIOS's (`A80593CE-…`), among others. The legacy Alienware GUID (`A90597CE-…`, AlienFX) doesn't exist: `ALIENWARE_WMI_LEGACY` goes, `ALIENWARE_WMI_WMAX` stays
 
+**References:** [alienware-wmi (driver)](https://docs.kernel.org/wmi/devices/alienware-wmi.html) · [alienware-wmi (user)](https://docs.kernel.org/admin-guide/laptops/alienware-wmi.html) · [dell-wmi-ddv](https://docs.kernel.org/wmi/devices/dell-wmi-ddv.html)
+
 ## 25. Intel MEI
 
 - `00:16.0` CSME HECI #1 [8086:7a68], `mei_me` driver, with `mei_hdcp` and `mei_pxp`; stays
 - the iAMT watchdog (`MEI_WDT`) and other specialized MEI devices go
+
+**References:** [Intel MEI](https://docs.kernel.org/driver-api/mei/mei.html)
 
 ## 26. I2C
 
@@ -834,10 +885,14 @@ Found a Intel PCH TCO device, Version=6, TCOBASE=0x0400, heartbeat=30 sec, noway
 - I2C mux: the `I2C_MUX` core is selected by a dependency and stays; the specific muxes go
 - `I2C_SLAVE` goes
 
+**References:** [I2C](https://docs.kernel.org/i2c/summary.html)
+
 ## 27. SPI
 
 - PCH SPI flash: the `00:1f.5` controller uses `spi_intel_pci`, with `spi_intel`, `spi_nor` and `mtd`; they stay. The driver only allows reading the flash by default (the `writeable` parameter off)
 - `SPI_INTEL_PLATFORM` (platform variant, no device here), `spidev` and `SPI_CH341` stay out
+
+**References:** [SPI](https://docs.kernel.org/spi/spi-summary.html) · [Intel SPI](https://docs.kernel.org/driver-api/mtd/spi-intel.html)
 
 ## 28. Pinctrl / GPIO
 
@@ -845,11 +900,15 @@ Found a Intel PCH TCO device, Version=6, TCOBASE=0x0400, heartbeat=30 sec, noway
 - userspace GPIO unnecessary: `GPIO_CDEV` (and with it the v1 ABI) goes through block 8 of the `.myfrag` (`EXPERT`); `GPIO_SYSFS` off. If the GPIO core is forced on, don't break dependencies to remove it
 - Arduino/ESP32/RPi over USB don't justify GPIO on the host
 
+**References:** [GPIO](https://docs.kernel.org/driver-api/gpio/index.html)
+
 ## 29. Regulators / PMIC
 
 - `intel-undervolt` and NVML don't depend on `CONFIG_REGULATOR`; the framework is for kernel-managed PMICs, which don't exist here
 - Maxim/TI/Richtek/NXP/MediaTek regulators go
 - `REGULATOR` / fixed voltage regulator is selected by a dependency: don't force N until that dependency is identified
+
+**References:** [Regulators](https://docs.kernel.org/power/regulator/overview.html)
 
 ## 30. Battery / power supply
 
@@ -859,6 +918,8 @@ Found a Intel PCH TCO device, Version=6, TCOBASE=0x0400, heartbeat=30 sec, noway
 - power sources: `AC` (`ac` driver) and two USB-C ports (`ucsi-source-psy-USBC000:001` and `:002`, `ucsi_acpi` driver)
 
 **Keep:** power supply class, ACPI battery, AC adapter, power supply hwmon. Specific fuel gauge/charger drivers go.
+
+**References:** [Power supply class](https://docs.kernel.org/power/power_supply_class.html)
 
 ## 31. linux-tkg and build
 
@@ -937,6 +998,8 @@ Found a Intel PCH TCO device, Version=6, TCOBASE=0x0400, heartbeat=30 sec, noway
 
 **Kept on purpose:** `NUMA` (linux-tkg warns that turning it off breaks CUDA/NVENC), `MEMORY_HOTPLUG`/`ZONE_DEVICE`/`DEVICE_PRIVATE` (nvidia), `PCI_P2PDMA` (`VFIO_PCI_DMABUF` depends on it), the cpufreq and thermal governors (32A), `ACPI_DEBUG`, the latency tracers (`HWLAT`, `OSNOISE`, `TIMERLAT`, useful for xruns), `PROC_KCORE` (perf/drgn), iwlwifi's debug.
 
+**References:** [linux-tkg](https://github.com/Frogging-Family/linux-tkg) · [modprobed-db](https://github.com/graysky2/modprobed-db) · [Kconfig](https://docs.kernel.org/kbuild/kconfig.html)
+
 ## 32. Undervolt / power tuning
 
 ### CPU
@@ -961,6 +1024,8 @@ Found a Intel PCH TCO device, Version=6, TCOBASE=0x0400, heartbeat=30 sec, noway
 - thermald disabled (`systemctl disable --now thermald`): in the package service's `--adaptive` mode, it applies the DPTF tables' limits on top of the profiles (PL1 went to 165 W in MSR and MMIO, or to 55 W, instead of `alienware-battery`'s 12 W) and brings no gain at idle
 
 When removing governors/thermal facilities, consider whether a tool depends on them.
+
+**References:** [intel-undervolt](https://github.com/kitsunyan/intel-undervolt) · [Powercap](https://docs.kernel.org/power/powercap/powercap.html)
 
 ## 32A. Custom tuned profiles
 
@@ -1160,6 +1225,8 @@ A complete hang (frozen screen, no response to Ctrl+Alt+F, nothing written to th
 - EFI pstore and `systemd-pstore` (8), `DPM_WATCHDOG` in `linux-tkg` (31) and full SysRq (33.6)
 - CPU crashlog: on in the firmware (1A) and read by `intel_pmt_crashlog` (`CONFIG_INTEL_PMT_CRASHLOG=m` in the fragment), in `/sys/class/intel_pmt/crashlog*`
 
+**References:** [TuneD](https://github.com/redhat-performance/tuned) · [tuned-profiles(7)](https://man.archlinux.org/man/tuned-profiles.7.en) · [intel_pstate](https://docs.kernel.org/admin-guide/pm/intel_pstate.html) · [Platform profile](https://docs.kernel.org/userspace-api/sysfs-platform_profile.html) · [Powercap](https://docs.kernel.org/power/powercap/powercap.html) · [Runtime PM](https://docs.kernel.org/power/runtime_pm.html) · [zswap](https://docs.kernel.org/admin-guide/mm/zswap.html) · [vm sysctl](https://docs.kernel.org/admin-guide/sysctl/vm.html) · [Lockup watchdogs](https://docs.kernel.org/admin-guide/lockup-watchdogs.html) · [USB power management](https://docs.kernel.org/driver-api/usb/power-management.html)
+
 ## 33. Requirements for choosing menuconfig options
 
 ### 33.1 The kernel is specific to this Alienware
@@ -1297,6 +1364,8 @@ When in doubt, ask the user (provide commands to gather new information); never 
 ### 33.8 Host vs guest
 
 The kernel is the physical Alienware host and won't be used in guests. Don't enable: Hyper-V guest, Xen frontend, VirtIO frontend, VMware guest, KVM guest PTP, virtual GPIO/I2C.
+
+**References:** [Kconfig](https://docs.kernel.org/kbuild/kconfig.html) · [Hardware vulnerabilities](https://docs.kernel.org/admin-guide/hw-vuln/index.html)
 
 ## 34. Precedence of information
 
