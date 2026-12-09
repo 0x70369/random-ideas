@@ -446,7 +446,8 @@ options nvidia NVreg_RegistryDwords="OverrideMaxPerf=0x1" NVreg_UseKernelSuspend
 - IPv6 privacy extensions
 - DNS over TLS through systemd-resolved
 - mDNS: systemd-resolved only resolves (`MulticastDNS=resolve`), and Avahi responds
-- `firewalld` through `nftables`
+- `firewalld` through `nftables`, with the `stealth` zone as the default
+- OpenSnitch (per-application firewall, mainly outbound): NFQUEUE (`nfnetlink_queue`, `nft_queue`, `xt_NFQUEUE`) and `FTRACE_SYSCALLS`
 - LocalSend
 - QEMU/libvirt networks, TUN/TAP
 - USB networking: Raspberry Pi, Arduino and ESP32 over USB/network, iPhone USB Ethernet (`ipheth`), Android
@@ -1257,7 +1258,7 @@ But don't sacrifice real functionality for a few KB.
 - off because they would break declared uses: `STATIC_USERMODEHELPER` (on-demand module loading through modprobe and systemd-coredump would go through an intermediate binary Arch doesn't have), lockdown in integrity/confidentiality (hibernation, 18), `SECURITY_LOADPIN` (would only accept modules and firmware from the initramfs), `MODIFY_LDT_SYSCALL` and `X86_16BIT` (Wine, 17), `INTEGRITY_CA_MACHINE_KEYRING` (the MOKs have no keyUsage, 18), `IO_URING` and `KCMP` (in use; `KCMP` is required by systemd and selected by DRM)
 - unavailable with GCC: kCFI (GCC 16.2 doesn't accept `-fsanitize=kcfi`), `KSTACK_ERASE` (requires Clang's stack depth callback) and `RANDSTRUCT` (would break the DKMS modules with precompiled objects)
 
-**Security mechanisms in use:** Secure Boot with MOK (18), TPM 2.0 (19), `firewalld`/`nftables` (6), fwupd and ClamAV. ClamAV does on-demand scanning, but real-time scanning (`clamonacc`) may come into use: it depends on `FANOTIFY` and `FANOTIFY_ACCESS_PERMISSIONS`, which stay.
+**Security mechanisms in use:** Secure Boot with MOK (18), TPM 2.0 (19), `firewalld`/`nftables` and OpenSnitch (6), fwupd and ClamAV. ClamAV does on-demand scanning, but real-time scanning (`clamonacc`) may come into use: it depends on `FANOTIFY` and `FANOTIFY_ACCESS_PERMISSIONS`, which stay.
 
 ### 33.6 Debug
 

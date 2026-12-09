@@ -142,7 +142,11 @@ lid_open = "umbriel msg output-enable eDP-1"
 # Outside Plasma, the window manager must start pam_kwallet_init (besides
 # pam_kwallet5 in greetd's PAM) for the wallet to unlock at login.
 ## https://wiki.archlinux.org/title/KDE_Wallet#Unlock_KDE_Wallet_automatically_on_login
-autostart = ["noctalia", "/usr/lib/pam_kwallet_init"]
+# opensnitch-ui: OpenSnitch's prompts and tray icon (Noctalia's tray widget).
+# If its window crashes with "Protocol error" on Wayland, set the Qt platform
+# to xcb in its Preferences.
+## https://github.com/evilsocket/opensnitch/wiki/GUI-known-problems
+autostart = ["noctalia", "/usr/lib/pam_kwallet_init", "opensnitch-ui"]
 # Sharp X11 apps and games on scaled outputs; they see physical resolutions.
 xwayland_native_resolution = true
 

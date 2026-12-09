@@ -706,6 +706,13 @@ CONFIG_BLK_DEV_DM=m
 # VPN (§6)
 CONFIG_WIREGUARD=m
 
+# OpenSnitch (§6): NFQUEUE interception of new connections; syscall tracing for its process monitor
+## https://github.com/evilsocket/opensnitch/wiki/Daemon-known-problems
+CONFIG_NETFILTER_NETLINK_QUEUE=m
+CONFIG_NFT_QUEUE=m
+CONFIG_NETFILTER_XT_TARGET_NFQUEUE=m
+CONFIG_FTRACE_SYSCALLS=y
+
 # QoS (§6): fq_codel as the default (a module since the 1st build; tkg would switch the default to CAKE), FQ and CAKE as modules
 CONFIG_NET_SCH_FQ_CODEL=m
 CONFIG_DEFAULT_FQ_CODEL=y

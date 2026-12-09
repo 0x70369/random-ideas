@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Default zone for untrusted networks: like the predefined "drop" zone, but
+  without breaking IPv6, which needs neighbour discovery, router
+  advertisements and DHCPv6. With icmp-block-inversion, the icmp-block list
+  holds the only ICMP types accepted; everything else unsolicited is dropped
+  without a reply. Replies to outgoing connections still get through.
+  https://firewalld.org/documentation/man-pages/firewalld.zone.html
+  https://github.com/firewalld/firewalld/blob/main/config/zones/drop.xml
+-->
+<zone target="DROP">
+  <short>Stealth</short>
+  <description>Untrusted networks: silently drop all unsolicited traffic,
+  allowing only what IPv6 needs (ND, RA, DHCPv6).</description>
+  <service name="dhcpv6-client"/>
+  <icmp-block-inversion/>
+  <icmp-block name="neighbour-solicitation"/>
+  <icmp-block name="neighbour-advertisement"/>
+  <icmp-block name="router-advertisement"/>
+</zone>
