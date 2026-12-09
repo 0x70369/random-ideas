@@ -9,8 +9,8 @@
 # proxy: the PAC and campus_proxy (~/.config/bashrc.d/30-campus-proxy.bash)
 # cover this profile too.
 #
-# Usage (as root): setup-imt-ppi-wired.sh IPV4_ADDRESS [PROFILE_NAME]
-#   e.g. setup-imt-ppi-wired.sh 10.2.29.218
+# Usage (as root): setup-imt-campus-ppi-wired.sh IPV4_ADDRESS [PROFILE_NAME]
+#   e.g. setup-imt-campus-ppi-wired.sh 10.2.29.218
 #
 ## https://wiki.archlinux.org/title/NetworkManager
 ## https://man.archlinux.org/man/nmcli.1
@@ -23,7 +23,7 @@ fail() {
     exit 1
 }
 
-[ "$#" -ge 1 ] || fail 'Usage: setup-imt-ppi-wired.sh IPV4_ADDRESS [NAME]'
+[ "$#" -ge 1 ] || fail "Usage: ${0##*/} IPV4_ADDRESS [NAME]"
 ADDRESS=$1
 PROFILE=${2:-'Conexão com fio Campus IMT NE PPI'}
 

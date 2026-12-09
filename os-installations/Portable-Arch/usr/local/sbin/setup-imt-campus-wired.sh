@@ -36,7 +36,7 @@ nmcli general status >/dev/null || fail 'NetworkManager is not running.'
 # Device: no interface name and no MAC to match, so the profile can be
 # activated on the wired port of any campus PC.
 #
-# Link: same as setup-imt-wired.sh (NetworkManager leaves autonegotiation
+# Link: same as setup-imt-mde-wired.sh (NetworkManager leaves autonegotiation
 # to the adapter, so reapplying the profile doesn't drop the link).
 #
 # MAC: the PC's own (permanent) address, not the "stable" one from
