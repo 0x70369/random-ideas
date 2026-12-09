@@ -9,7 +9,7 @@
 # that was already open when the connection changed, run "campus-proxy".
 # sudo keeps the variables through /etc/sudoers.d/proxy-env. Root's own
 # shells (sudo -i, su) don't load this file and get no proxy.
-campus_proxy() {
+enable-imt-campus-proxy() {
     local proxy='http://10.100.1.4:8080'
     # grep's status is the one that matters here, not nmcli's
     # shellcheck disable=SC2312
@@ -23,5 +23,4 @@ campus_proxy() {
         unset http_proxy https_proxy no_proxy
     fi
 }
-campus_proxy
-alias campus-proxy="campus_proxy"
+enable-imt-campus-proxy
