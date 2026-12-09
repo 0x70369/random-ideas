@@ -39,10 +39,12 @@ nmcli general status >/dev/null || fail 'NetworkManager is not running.'
 # the DHCP server knows them by that address (it hands out the PC's own IP
 # and host name), so a derived MAC risks getting no lease.
 #
-# DNS: only the servers announced by the network. Quad9 isn't added: with
-# no direct route to the internet it never answers and only delays every
-# lookup, and the proxy resolves external names anyway. DNS over TLS stays
-# at the global default (opportunistic), so it falls back to plain DNS.
+# DNS: only the servers announced by the network; the proxy resolves
+# external names anyway. DNSSEC and DNS over TLS are off, as on the MDE
+# profile (setup-imt-mde-wired.sh): IMT's servers don't support DNSSEC and,
+# with no direct route to the internet, TLS on port 853 can't work, so the
+# global "allow-downgrade" and "opportunistic" would only leave
+# systemd-resolved cycling through failing feature levels.
 #
 # Autoconnect is off: the profile is chosen by hand on a campus PC.
 set -- \
@@ -58,8 +60,8 @@ set -- \
     ipv6.method auto \
     ipv6.ignore-auto-dns no \
     ipv6.dns '' \
-    connection.dns-over-tls default \
-    connection.dnssec default \
+    connection.dns-over-tls no \
+    connection.dnssec no \
     connection.autoconnect no \
     connection.zone work
 

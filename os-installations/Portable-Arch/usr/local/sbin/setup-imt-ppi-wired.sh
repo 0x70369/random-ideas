@@ -43,6 +43,9 @@ nmcli general status >/dev/null || fail 'NetworkManager is not running.'
 # server to announce them. IPv6 isn't configured on this network, and
 # "auto" may fail without blocking the connection.
 #
+# DNSSEC and DNS over TLS: off, for the same reasons as on the campus
+# profile (setup-imt-campus-wired.sh).
+#
 # Autoconnect is off: the profile is chosen by hand on a PPI PC.
 set -- \
     connection.interface-name '' \
@@ -58,8 +61,8 @@ set -- \
     ipv4.dns-search "${DOMAIN}" \
     ipv6.method auto \
     ipv6.dns '' \
-    connection.dns-over-tls default \
-    connection.dnssec default \
+    connection.dns-over-tls no \
+    connection.dnssec no \
     connection.autoconnect no \
     connection.zone work
 
