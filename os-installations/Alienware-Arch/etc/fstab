@@ -1,5 +1,5 @@
-# Static information about the filesystems.
-# See fstab(5) for details.
+## https://wiki.archlinux.org/title/Fstab
+## https://man.archlinux.org/man/fstab.5
 
 # Custom /tmp entry
 # WARNING: instead of defining an entry here, edit the *tmp.mount* systemd unit with the options listed here

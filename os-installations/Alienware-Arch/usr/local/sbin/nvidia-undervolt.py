@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/env python
 #
 # Undervolts the NVIDIA GPU: locks its clock range and lifts the voltage-
 # frequency curve per P-state. Any NVML error is raised, so a failure shows
@@ -8,7 +8,6 @@
 ## https://www.reddit.com/r/linux_gaming/comments/1fm17ea/comment/n4vmb4k/
 
 from ctypes import byref
-
 import pynvml as nvml
 
 GPU_INDEX = 0  # with several GPUs, try other indices

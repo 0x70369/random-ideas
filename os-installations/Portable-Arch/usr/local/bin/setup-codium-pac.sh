@@ -34,7 +34,7 @@ for dir in "${DATA}/flatpak" /var/lib/flatpak; do
 done
 [ -n "${src}" ] || fail "${APP} is not installed through Flatpak."
 
-mkdir -p "${DEST%/*}"
+mkdir -vp "${DEST%/*}"
 sed "/^Exec=/s|${APP} |&--proxy-pac-url=${PAC_URL} |" "${src}" >"${DEST}"
 grep -q -e '--proxy-pac-url' "${DEST}" ||
     fail "No Exec line in ${src} could be changed."

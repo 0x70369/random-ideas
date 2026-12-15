@@ -18,7 +18,7 @@ start() {
     # Platform profile, then PL1, PL2 and PL4 in W, and the PL1 time window (Tau) in s
     # (0 keeps the firmware's).
     # Applied in the background, after the firmware delay.
-    schedule_power_policy balanced-performance 117 150 330 0
+    schedule_power_policy balanced-performance 117 157 330 0
     return 0
 }
 
