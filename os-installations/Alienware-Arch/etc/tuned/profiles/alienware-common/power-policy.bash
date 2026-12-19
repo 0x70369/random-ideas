@@ -68,13 +68,17 @@
 # shellcheck disable=SC2312
 
 PLATFORM_PROFILE=/sys/firmware/acpi/platform_profile
-RAPL_DOMAINS="/sys/class/powercap/intel-rapl-mmio:0 /sys/class/powercap/intel-rapl:0"
+RAPL_DOMAINS="/sys/class/powercap/intel-rapl-mmio:0
+    /sys/class/powercap/intel-rapl:0"
 UNIT=alienware-power-policy        # unit name prefix and journal identifier
-FIRMWARE_DELAY=16    # seconds between the platform_profile change and the RAPL writes
-VERIFY_TIMES="10 20 30"    # seconds after the RAPL writes when they are read back
+# seconds between the platform_profile change and the RAPL writes
+FIRMWARE_DELAY=16
+# seconds after the RAPL writes when they are read back
+VERIFY_TIMES="10 20 30"
 WIFI_STATE_DIR=/run/tuned/alienware-wifi
 DGPU=0000:01:00.0          # the dGPU's PCI address (lspci -D)
-DGPU_FUNCTIONS="0000:01:00.1 ${DGPU}"    # all its functions; the HDMI audio first
+# all its functions; the HDMI audio first
+DGPU_FUNCTIONS="0000:01:00.1 ${DGPU}"
 DGPU_UNIT=alienware-dgpu
 RUN_DIR=/run/tuned/alienware       # ids of the latest runs
 DGPU_DELAY=30              # seconds to wait for RTD3 before checking
@@ -95,7 +99,8 @@ start_run() {
     id=$(date +%s%N)
     mkdir -p "${RUN_DIR}"
     echo "${id}" > "${RUN_DIR}/${prefix}"
-    systemd-run --quiet --collect --unit="${prefix}-${id}" --description="${description}" \
+    systemd-run --quiet --collect --unit="${prefix}-${id}" \
+        --description="${description}" \
         --property=SyslogIdentifier="${prefix}" \
         /usr/bin/bash "${SELF}" "${action}" "${id}" "$@"
 }
@@ -112,7 +117,8 @@ stop_runs() {
 # (a PL1_TAU_S of 0 keeps the firmware's time window)
 schedule_power_policy() {
     cancel_power_policy
-    start_run "${UNIT}" "Alienware platform profile and package power limits" apply "$@"
+    start_run "${UNIT}" "Alienware platform profile and package power limits" \
+        apply "$@"
 }
 
 # Stop a pending application (e.g. the previous profile's, still waiting for the firmware)
@@ -160,7 +166,8 @@ wifi_powersave_on() {
         [[ -e "${wireless}" ]] || continue
         iface=${wireless%/wireless}
         iface=${iface##*/}
-        state=$(iw dev "${iface}" get power_save 2>/dev/null | awk '{ print $NF }')
+        state=$(iw dev "${iface}" get power_save 2>/dev/null |
+            awk '{ print $NF }')
         # Keep the state saved by an earlier call, so it is the one from before this profile
         if [[ -n "${state}" ]] && [[ ! -e "${WIFI_STATE_DIR}/${iface}" ]]; then
             echo "${state}" > "${WIFI_STATE_DIR}/${iface}"
@@ -214,14 +221,17 @@ write_limits() {
     # Raise from the top down, then lower from the bottom up
     for i in 2 1 0; do
         file="${domain}/constraint_${i}_power_limit_uw"
-        [[ -e "${file}" ]] && [[ "${limits[i]}" -gt "$(cat "${file}")" ]] && write_value "${file}" "${limits[i]}"
+        [[ -e "${file}" ]] && [[ "${limits[i]}" -gt "$(cat "${file}")" ]] &&
+            write_value "${file}" "${limits[i]}"
     done
     for i in 0 1 2; do
         file="${domain}/constraint_${i}_power_limit_uw"
-        [[ -e "${file}" ]] && [[ "${limits[i]}" -lt "$(cat "${file}")" ]] && write_value "${file}" "${limits[i]}"
+        [[ -e "${file}" ]] && [[ "${limits[i]}" -lt "$(cat "${file}")" ]] &&
+            write_value "${file}" "${limits[i]}"
     done
     # A Tau of 0 keeps the firmware's time window
-    [[ "${tau}" -eq 0 ]] || write_value "${domain}/constraint_0_time_window_us" "${tau}"
+    [[ "${tau}" -eq 0 ]] ||
+        write_value "${domain}/constraint_0_time_window_us" "${tau}"
 }
 
 # True if the effective limits are the requested ones. The CPU applies the lower of the MMIO and
@@ -237,7 +247,8 @@ limits_hold() {
             file="${domain}/constraint_${i}_power_limit_uw"
             [[ -e "${file}" ]] || continue
             current=$(cat "${file}")
-            if [[ -z "${effective}" ]] || [[ "${current}" -lt "${effective}" ]]; then
+            if [[ -z "${effective}" ]] ||
+                [[ "${current}" -lt "${effective}" ]]; then
                 effective=${current}
             fi
             if [[ "${current}" != "${limits[i]}" ]]; then
@@ -252,7 +263,8 @@ limits_hold() {
         done
         [[ -n "${effective}" ]] || continue
         if [[ "${effective}" != "${limits[i]}" ]]; then
-            echo "<4>The effective constraint_${i} limit is ${effective}, expected ${limits[i]}"
+            echo "<4>The effective constraint_${i} limit is ${effective}," \
+                "expected ${limits[i]}"
             ok=1
         fi
     done
@@ -282,7 +294,8 @@ apply_policy() {
         elapsed=${at}
         exit_if_replaced
         if ! limits_hold; then
-            echo "<4>The limits changed ${at} s after being written (EC?); writing them again"
+            echo "<4>The limits changed ${at} s after being written (EC?);" \
+                "writing them again"
             for domain in ${RAPL_DOMAINS}; do
                 write_limits "${domain}"
             done
@@ -291,9 +304,12 @@ apply_policy() {
     done
 
     if [[ "${rewrites}" -eq 0 ]]; then
-        echo "<6>Applied platform profile ${profile}, PL1 $2 W (Tau $5 s), PL2 $3 W, PL4 $4 W"
+        echo "<6>Applied platform profile ${profile}, PL1 $2 W (Tau $5 s)," \
+            "PL2 $3 W, PL4 $4 W"
     else
-        echo "<4>Applied platform profile ${profile}, PL1 $2 W (Tau $5 s), PL2 $3 W, PL4 $4 W, after rewriting the limits ${rewrites} time(s)"
+        echo "<4>Applied platform profile ${profile}, PL1 $2 W (Tau $5 s)," \
+            "PL2 $3 W, PL4 $4 W," \
+            "after rewriting the limits ${rewrites} time(s)"
     fi
 }
 
@@ -305,13 +321,14 @@ dgpu_users() {
         tests+=(-o -lname "${path}")
     done
     # "${tests[@]:1}" drops the leading -o
-    find /proc/[0-9]*/fd -maxdepth 1 -type l \( "${tests[@]:1}" \) -printf '%h\n' 2>/dev/null |
-    while read -r fd_dir; do
-        pid=${fd_dir#/proc/}
-        pid=${pid%%/*}
-        name=$(cat "/proc/${pid}/comm" 2>/dev/null)
-        [[ "${name}" = nvidia-persistenced ]] || echo "${pid} ${name}"
-    done | sort -u
+    find /proc/[0-9]*/fd -maxdepth 1 -type l \( "${tests[@]:1}" \) \
+        -printf '%h\n' 2>/dev/null |
+        while read -r fd_dir; do
+            pid=${fd_dir#/proc/}
+            pid=${pid%%/*}
+            name=$(cat "/proc/${pid}/comm" 2>/dev/null)
+            [[ "${name}" = nvidia-persistenced ]] || echo "${pid} ${name}"
+        done | sort -u
 }
 
 dgpu_off() {
@@ -332,7 +349,10 @@ dgpu_off() {
     echo "<4>The dGPU is still ${status} after ${DGPU_DELAY} s"
     for fn in ${DGPU_FUNCTIONS}; do
         [[ -e "${PCI_DEVICES}/${fn}" ]] || continue
-        echo "<6>  ${fn}: runtime_status $(cat "${PCI_DEVICES}/${fn}/power/runtime_status"), control $(cat "${PCI_DEVICES}/${fn}/power/control")"
+        echo "<6>  ${fn}:" \
+            "runtime_status $(cat \
+                "${PCI_DEVICES}/${fn}/power/runtime_status")," \
+            "control $(cat "${PCI_DEVICES}/${fn}/power/control")"
     done
 
     driver=$(basename "$(readlink "${dev}/driver" 2>/dev/null)")
@@ -354,14 +374,16 @@ dgpu_off() {
         for output in "${node}"/"${node##*/}"-*; do
             [[ -e "${output}/status" ]] || continue
             if [[ "$(cat "${output}/status")" = connected ]]; then
-                echo "<4>Not removing it: a display is connected to ${output##*/}"
+                echo "<4>Not removing it:" \
+                    "a display is connected to ${output##*/}"
                 return
             fi
         done
     done
 
     # shellcheck disable=SC2086  # the node lists are paths without spaces
-    users=$(dgpu_users /dev/nvidiactl /dev/nvidia-modeset /dev/nvidia-uvm /dev/nvidia[0-9]* ${render_nodes})
+    users=$(dgpu_users /dev/nvidiactl /dev/nvidia-modeset /dev/nvidia-uvm \
+        /dev/nvidia[0-9]* ${render_nodes})
     if [[ -n "${users}" ]]; then
         echo "<4>Not removing it: in use by these processes (PID name):"
         printf '%s\n' "${users}" | sed 's/^/<4>  /'
@@ -371,7 +393,8 @@ dgpu_off() {
         # shellcheck disable=SC2086
         watchers=$(dgpu_users ${card_nodes})
         if [[ -n "${watchers}" ]]; then
-            echo "<6>Its card node is open (not blocking) in these processes (PID name):"
+            echo "<6>Its card node is open (not blocking)" \
+                "in these processes (PID name):"
             printf '%s\n' "${watchers}" | sed 's/^/<6>  /'
         fi
     fi
@@ -385,35 +408,45 @@ dgpu_off() {
     # Remember which services to start again when the dGPU comes back
     : > "${DGPU_STATE}"
     for service in nvidia-persistenced.service nvidia-undervolt.service; do
-        if systemctl is-active --quiet "${service}" || systemctl is-enabled --quiet "${service}" 2>/dev/null; then
+        if systemctl is-active --quiet "${service}" ||
+            systemctl is-enabled --quiet "${service}" 2>/dev/null; then
             echo "${service}" >> "${DGPU_STATE}"
         fi
     done
     systemctl stop nvidia-persistenced.service 2>/dev/null
 
     for fn in ${DGPU_FUNCTIONS}; do
-        [[ -e "${PCI_DEVICES}/${fn}/remove" ]] && echo 1 > "${PCI_DEVICES}/${fn}/remove"
+        [[ -e "${PCI_DEVICES}/${fn}/remove" ]] &&
+            echo 1 > "${PCI_DEVICES}/${fn}/remove"
     done
 
     if [[ -e "${dev}" ]]; then
-        echo "<3>The dGPU is still on the PCI bus after the removal; starting its services again"
+        echo "<3>The dGPU is still on the PCI bus after the removal;" \
+            "starting its services again"
         while read -r service; do
             [[ -n "${service}" ]] && systemctl restart --no-block "${service}"
         done < "${DGPU_STATE}"
         rm -f "${DGPU_STATE}"
         return
     fi
-    echo "<6>Removed the dGPU from the PCI bus; it comes back when leaving the profile"
+    echo "<6>Removed the dGPU from the PCI bus;" \
+        "it comes back when leaving the profile"
     sleep 5
     if [[ -e "${PCI_DEVICES}/${bridge}/power/runtime_status" ]]; then
-        echo "<6>PCI bridge ${bridge}: runtime_status $(cat "${PCI_DEVICES}/${bridge}/power/runtime_status")"
+        echo "<6>PCI bridge ${bridge}:" \
+            "runtime_status $(cat \
+                "${PCI_DEVICES}/${bridge}/power/runtime_status")"
     fi
 }
 
 if [[ "${BASH_SOURCE[0]}" = "$0" ]]; then
     case "${1:-}" in
         apply)
-            [[ "$#" -eq 7 ]] || { echo "usage: $0 apply ID PLATFORM_PROFILE PL1_W PL2_W PL4_W PL1_TAU_S" >&2; exit 2; }
+            [[ "$#" -eq 7 ]] || {
+                echo "usage: $0 apply ID PLATFORM_PROFILE PL1_W PL2_W PL4_W" \
+                    "PL1_TAU_S" >&2
+                exit 2
+            }
             run_prefix=${UNIT} run_id=$2
             shift 2
             apply_policy "$@"
@@ -424,7 +457,8 @@ if [[ "${BASH_SOURCE[0]}" = "$0" ]]; then
             dgpu_off
             ;;
         *)
-            echo "usage: $0 apply ID PLATFORM_PROFILE PL1_W PL2_W PL4_W PL1_TAU_S | dgpu-off ID" >&2
+            echo "usage: $0 apply ID PLATFORM_PROFILE PL1_W PL2_W PL4_W" \
+                "PL1_TAU_S | dgpu-off ID" >&2
             exit 2
             ;;
     esac

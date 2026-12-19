@@ -41,7 +41,8 @@ esp_size_mib=260
 type_basic_data="ebd0a0a2-b9e5-4433-87c0-68b6b72699c7"
 type_microsoft_reserved="e3c9e316-0b5c-4db8-817d-f92df00215ae"
 type_windows_recovery="de94bba4-06d1-4d40-a16a-bfd50179d6ac"
-windows_types="${type_basic_data} ${type_microsoft_reserved} ${type_windows_recovery}"
+windows_types="${type_basic_data} ${type_microsoft_reserved}"
+windows_types="${windows_types} ${type_windows_recovery}"
 
 # Temporary files for the GPT header and backup (recreated at every start)
 state_dir="/run/libvirt-virtual-disk/${mapper_name}"
@@ -60,9 +61,13 @@ case "${OBJECT}" in
     *) exit 0 ;;
 esac
 
-mib=2048    # 1 MiB in 512-byte sectors, the unit used by lsblk's START and by device-mapper
+# 1 MiB in 512-byte sectors, the unit used by lsblk's START and by
+# device-mapper
+mib=2048
+# Newline, to add lines to the device-mapper table without breaking the
+# indentation
 nl='
-'           # Newline, to add lines to the device-mapper table without breaking the indentation
+'
 
 die() {
     echo "${mapper_name}: $*" >&2
@@ -71,7 +76,8 @@ die() {
 
 # Detach every loop device backed by a file
 detach_loops() {
-    for loop in $(losetup --noheadings --output NAME --associated "$1" 2>/dev/null); do
+    for loop in $(losetup --noheadings --output NAME --associated "$1" \
+        2>/dev/null); do
         losetup --detach "${loop}"
     done
 }
@@ -81,7 +87,8 @@ teardown() {
         dmsetup remove "${mapper_name}"
     fi
 
-    for file in "${state_dir}/header.img" "${state_dir}/footer.img" "${esp_image}"; do
+    for file in "${state_dir}/header.img" "${state_dir}/footer.img" \
+        "${esp_image}"; do
         detach_loops "${file}"
     done
 }
@@ -93,14 +100,15 @@ align() {
 
 # Windows partitions of the drive, sorted by their position on it, one path per line
 windows_partitions() {
-    lsblk --list --noheadings --paths --output NAME,TYPE,START,PARTTYPE -- "${windows_disk}" |
-    while read -r name type start parttype; do
-        [ "${type}" = part ] || continue
-        case " ${windows_types} " in
-            *" ${parttype} "*) echo "${start} ${name}" ;;
-            *) ;;
-        esac
-    done | sort -n | cut -d ' ' -f 2
+    lsblk --list --noheadings --paths --output NAME,TYPE,START,PARTTYPE \
+        -- "${windows_disk}" |
+        while read -r name type start parttype; do
+            [ "${type}" = part ] || continue
+            case " ${windows_types} " in
+                *" ${parttype} "*) echo "${start} ${name}" ;;
+                *) ;;
+            esac
+        done | sort -n | cut -d ' ' -f 2
 }
 
 # True if the directory has at least one entry
@@ -122,7 +130,10 @@ release_partition() {
 
     # Without --nodeps, lsblk also lists the devices on top of the partition (e.g. the unlocked volume)
     case "$(lsblk --noheadings --output MOUNTPOINTS -- "${part}")" in
-        *[![:space:]]*) die "${part} (or its unlocked volume) is mounted on the host. Unmount it before starting ${OBJECT}." ;;
+        *[![:space:]]*)
+            die "${part} (or its unlocked volume) is mounted on the host." \
+                "Unmount it before starting ${OBJECT}."
+            ;;
         *) ;;
     esac
 
@@ -130,22 +141,31 @@ release_partition() {
         [ -e "${holder_path}" ] || continue
         holder="${holder_path##*/}"
         name=$(cat "/sys/class/block/${holder}/dm/name" 2>/dev/null) ||
-            die "${part} is in use by ${holder} on the host. Release it before starting ${OBJECT}."
+            die "${part} is in use by ${holder} on the host." \
+                "Release it before starting ${OBJECT}."
         uuid=$(cat "/sys/class/block/${holder}/dm/uuid" 2>/dev/null || :)
 
         # Only encrypted volumes (BitLocker, LUKS) are closed; anything else is left to the user
         case "${uuid}" in
             CRYPT-*) ;;
-            *) die "${part} is in use by /dev/mapper/${name} on the host. Remove it before starting ${OBJECT}." ;;
+            *)
+                die "${part} is in use by /dev/mapper/${name} on the host." \
+                    "Remove it before starting ${OBJECT}."
+                ;;
         esac
 
-        open=$(dmsetup info --noheadings --columns --options open "${name}" | tr -d '[:space:]')
-        if has_entries "/sys/class/block/${holder}/holders" || [ "${open}" != 0 ]; then
-            die "${part} is unlocked on the host as /dev/mapper/${name} and still in use. Close it before starting ${OBJECT}."
+        open=$(dmsetup info --noheadings --columns --options open "${name}" |
+            tr -d '[:space:]')
+        if has_entries "/sys/class/block/${holder}/holders" ||
+            [ "${open}" != 0 ]; then
+            die "${part} is unlocked on the host as /dev/mapper/${name}" \
+                "and still in use. Close it before starting ${OBJECT}."
         fi
 
-        cryptsetup close "${name}" || die "could not close /dev/mapper/${name} (${part})."
-        echo "${mapper_name}: closed /dev/mapper/${name}, which was left unlocked on the host (${part})." >&2
+        cryptsetup close "${name}" ||
+            die "could not close /dev/mapper/${name} (${part})."
+        echo "${mapper_name}: closed /dev/mapper/${name}," \
+            "which was left unlocked on the host (${part})." >&2
     done
 }
 
@@ -153,7 +173,8 @@ build() {
     [ -b "${windows_disk}" ] || die "${windows_disk} not found."
 
     partitions=$(windows_partitions)
-    [ -n "${partitions}" ] || die "no Windows partitions found on ${windows_disk}."
+    [ -n "${partitions}" ] ||
+        die "no Windows partitions found on ${windows_disk}."
 
     # Start from a clean state, in case a previous run was interrupted. This comes first, so a
     # leftover virtual disk isn't mistaken for a host device using the partitions.
@@ -166,13 +187,15 @@ build() {
 
     sector_size=$(blockdev --getss "${windows_disk}")
     ratio=$(( sector_size / 512 ))
-    disk_guid=$(lsblk --noheadings --nodeps --output PTUUID -- "${windows_disk}")
+    disk_guid=$(lsblk --noheadings --nodeps --output PTUUID \
+        -- "${windows_disk}")
 
     # VM-only ESP, created and formatted on the first start
     if [ ! -f "${esp_image}" ]; then
         mkdir -p "$(dirname "${esp_image}")"
         truncate --size "${esp_size_mib}M" "${esp_image}"
-        mkfs.fat -F 32 -S "${sector_size}" -n "ESP-WINVM" "${esp_image}" >/dev/null
+        mkfs.fat -F 32 -S "${sector_size}" -n "ESP-WINVM" "${esp_image}" \
+            >/dev/null
         cat /proc/sys/kernel/random/uuid > "${esp_image}.guid"
     fi
     esp_guid=$(cat "${esp_image}.guid")
@@ -184,15 +207,18 @@ build() {
         truncate --size 1M "${state_dir}/${file}.img"
     done
 
-    header_loop=$(losetup --find --show --sector-size "${sector_size}" "${state_dir}/header.img")
-    esp_loop=$(losetup --find --show --sector-size "${sector_size}" "${esp_image}")
-    footer_loop=$(losetup --find --show --sector-size "${sector_size}" "${state_dir}/footer.img")
+    header_loop=$(losetup --find --show --sector-size "${sector_size}" \
+        "${state_dir}/header.img")
+    esp_loop=$(losetup --find --show --sector-size "${sector_size}" \
+        "${esp_image}")
+    footer_loop=$(losetup --find --show --sector-size "${sector_size}" \
+        "${state_dir}/footer.img")
 
     # Device-mapper table ("start length target args", in 512-byte sectors) and the matching sgdisk
     # arguments, built side by side. The sgdisk arguments go into "$@", so names with spaces stay intact.
     table="0 ${mib} linear ${header_loop} 0"
     table="${table}${nl}${mib} ${esp_sectors} linear ${esp_loop} 0"
-    
+
     set -- --clear --set-alignment=1 --disk-guid="${disk_guid}" \
         --new="1:$(( mib / ratio )):$(( (mib + esp_sectors) / ratio - 1 ))" \
         --typecode=1:c12a7328-f81f-11d2-ba4b-00a0c93ec93b \
@@ -204,7 +230,8 @@ build() {
 
     for part in ${partitions}; do
         number=$(( number + 1 ))
-        size=$(( $(lsblk --noheadings --nodeps --bytes --output SIZE -- "${part}") / 512 ))
+        size=$(( $(lsblk --noheadings --nodeps --bytes --output SIZE \
+            -- "${part}") / 512 ))
 
         # Unused space between partitions reads as zeros
         start=$(align "${position}")
@@ -215,10 +242,14 @@ build() {
         table="${table}${nl}${start} ${size} linear ${part} 0"
 
         set -- "$@" \
-            --new="${number}:$(( start / ratio )):$(( (start + size) / ratio - 1 ))" \
-            --typecode="${number}:$(lsblk --noheadings --nodeps --output PARTTYPE -- "${part}")" \
-            --partition-guid="${number}:$(lsblk --noheadings --nodeps --output PARTUUID -- "${part}")" \
-            --change-name="${number}:$(lsblk --noheadings --nodeps --output PARTLABEL -- "${part}")"
+            --new="${number}:$(( start / ratio )):$(( \
+                (start + size) / ratio - 1 ))" \
+            --typecode="${number}:$(lsblk --noheadings --nodeps \
+                --output PARTTYPE -- "${part}")" \
+            --partition-guid="${number}:$(lsblk --noheadings --nodeps \
+                --output PARTUUID -- "${part}")" \
+            --change-name="${number}:$(lsblk --noheadings --nodeps \
+                --output PARTLABEL -- "${part}")"
 
         # Attributes such as "hidden" or "no drive letter" (used by the recovery partition), if any is set
         flags=$(lsblk --noheadings --nodeps --output PARTFLAGS -- "${part}")
@@ -245,7 +276,8 @@ build() {
     # The GPT is written only to the header and footer loop devices, never to the Windows partitions
     sgdisk "$@" "/dev/mapper/${mapper_name}" >/dev/null
 
-    echo "${mapper_name}: virtual disk ready with $(( number - 1 )) Windows partition(s) from ${windows_disk}."
+    echo "${mapper_name}: virtual disk ready with $(( number - 1 ))" \
+        "Windows partition(s) from ${windows_disk}."
 }
 
 case "${OPERATION}/${SUBOPERATION}" in

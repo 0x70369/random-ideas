@@ -468,50 +468,50 @@ default_workspace = 9
 # Workspace 1: browsers (Helium, Brave Origin, LibreWolf, Tor Browser).
 [[window_rule]]
 match.app_id = [
-  "^helium$",
-  "^helium-browser$",
-  "^Helium$",
-  "^brave-origin",
-  "^librewolf$",
-  "^io[.]gitlab[.]librewolf-community$",
-  "^tor-browser$",
-  "^Tor Browser$",
-  "^org[.]torproject[.]torbrowser-launcher$",
+    "^helium$",
+    "^helium-browser$",
+    "^Helium$",
+    "^brave-origin",
+    "^librewolf$",
+    "^io[.]gitlab[.]librewolf-community$",
+    "^tor-browser$",
+    "^Tor Browser$",
+    "^org[.]torproject[.]torbrowser-launcher$",
 ]
 default_workspace = 1
 
 # Workspace 2: file managers and file transfer (LocalSend).
 [[window_rule]]
 match.app_id = [
-  "^dolphin$",
-  "^org[.]kde[.]dolphin$",
-  "^org[.]localsend[.]localsend_app$",
+    "^dolphin$",
+    "^org[.]kde[.]dolphin$",
+    "^org[.]localsend[.]localsend_app$",
 ]
 default_workspace = 2
 
 # Workspace 3: multimedia.
 [[window_rule]]
 match.app_id = [
-  "^mpv$",
-  "^org[.]kde[.]gwenview$",
-  "^Gwenview$",
-  "^org[.]musicbrainz[.]Picard$",
-  "^org[.]videolan[.]VLC$",
-  "^vlc$",
+    "^mpv$",
+    "^org[.]kde[.]gwenview$",
+    "^Gwenview$",
+    "^org[.]musicbrainz[.]Picard$",
+    "^org[.]videolan[.]VLC$",
+    "^vlc$",
 ]
 default_workspace = 3
 
 # Workspace 4: communication.
 [[window_rule]]
 match.app_id = [
-  "^com[.]rtosta[.]zapzap$",
-  "^dev[.]vencord[.]Vesktop$",
-  "^org[.]telegram[.]desktop$",
-  "^rocks[.]zapfast[.]ZapFast$",
-  "^TelegramDesktop$",
-  "^vesktop$",
-  "^zapfast$",
-  "^ZapZap$",
+    "^com[.]rtosta[.]zapzap$",
+    "^dev[.]vencord[.]Vesktop$",
+    "^org[.]telegram[.]desktop$",
+    "^rocks[.]zapfast[.]ZapFast$",
+    "^TelegramDesktop$",
+    "^vesktop$",
+    "^zapfast$",
+    "^ZapZap$",
 ]
 default_workspace = 4
 
@@ -523,18 +523,22 @@ default_workspace = 5
 # Workspace 6: office, documents and scanning.
 [[window_rule]]
 match.app_id = [
-  "^onlyoffice-desktopeditors$",
-  "^org[.]onlyoffice[.]desktopeditors$",
-  "^org[.]kde[.]okular$",
-  "^Okular$",
-  "^org[.]kde[.]skanpage$",
-  "^Skanpage$",
+    "^onlyoffice-desktopeditors$",
+    "^org[.]onlyoffice[.]desktopeditors$",
+    "^org[.]kde[.]okular$",
+    "^Okular$",
+    "^org[.]kde[.]skanpage$",
+    "^Skanpage$",
 ]
 default_workspace = 6
 
 # Workspace 7: games and game launchers.
 [[window_rule]]
-match.app_id = ["^com[.]valvesoftware[.]Steam$", "^steam$", "^steam_app_[0-9]+$"]
+match.app_id = [
+    "^com[.]valvesoftware[.]Steam$",
+    "^steam$",
+    "^steam_app_[0-9]+$",
+]
 default_workspace = 7
 
 [[window_rule]]
@@ -549,10 +553,10 @@ confine_pointer = true
 # Workspace 8: information and settings.
 [[window_rule]]
 match.app_id = [
-  "^com[.]github[.]tchx84[.]Flatseal$",
-  "^com[.]vysp3r[.]ProtonPlus$",
-  "^io[.]missioncenter[.]MissionCenter$",
-  "^missioncenter$",
+    "^com[.]github[.]tchx84[.]Flatseal$",
+    "^com[.]vysp3r[.]ProtonPlus$",
+    "^io[.]missioncenter[.]MissionCenter$",
+    "^missioncenter$",
 ]
 default_workspace = 8
 

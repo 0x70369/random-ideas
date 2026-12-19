@@ -36,10 +36,10 @@ Other setups will "only" have their custom configuration files, unless specified
 
 Here are some places where I got inspiration from:
 
-## `.bashrc` configuration 
-1. https://github.com/ChrisTitusTech/mybash 
-2. https://gist.github.com/anonymous/a9055e30f97bd19645c2 
+## `.bashrc` configuration
+1. https://github.com/ChrisTitusTech/mybash
+2. https://gist.github.com/anonymous/a9055e30f97bd19645c2
 3. https://mywiki.wooledge.org/glob
 
-## sh script syntax 
+## sh script syntax
 1. https://www.etalabs.net/sh_tricks.html

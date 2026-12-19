@@ -59,8 +59,10 @@ pool_size() {
 # Guest RAM in KiB, from <memory unit="...">N</memory> (libvirt's default unit is KiB).
 guest_kib() {
     line=$(printf '%s\n' "${DOMAIN_XML}" | grep -m1 '<memory[ >]') || return 1
-    value=$(printf '%s\n' "${line}" | sed -n 's/.*>[[:space:]]*\([0-9][0-9]*\)[[:space:]]*<\/memory>.*/\1/p')
-    unit=$(printf '%s\n' "${line}" | sed -n "s/.*unit=[\"']\([A-Za-z]*\)[\"'].*/\1/p")
+    value=$(printf '%s\n' "${line}" |
+        sed -n 's/.*>[[:space:]]*\([0-9][0-9]*\)[[:space:]]*<\/memory>.*/\1/p')
+    unit=$(printf '%s\n' "${line}" |
+        sed -n "s/.*unit=[\"']\([A-Za-z]*\)[\"'].*/\1/p")
     [ -n "${value}" ] || return 1
     case "${unit}" in
         ''|k|KiB) echo "${value}" ;;
@@ -121,8 +123,10 @@ echo 3 > /proc/sys/vm/drop_caches
 free_kib=$(awk '/^MemFree:/ { print $2 }' /proc/meminfo)
 deficit_kib=$(( needed * page_kib + RECLAIM_MARGIN_KIB - free_kib ))
 if [ "${deficit_kib}" -gt 0 ] && [ -w "${USER_SLICE}/memory.reclaim" ]; then
-    echo "$(( deficit_kib * 1024 ))" > "${USER_SLICE}/memory.reclaim" 2>/dev/null ||
-        log "Reclaimed less than the $(( deficit_kib / 1024 )) MiB asked from the user session"
+    echo "$(( deficit_kib * 1024 ))" \
+        > "${USER_SLICE}/memory.reclaim" 2>/dev/null ||
+        log "Reclaimed less than the $(( deficit_kib / 1024 )) MiB asked" \
+            "from the user session"
 fi
 
 echo 1 > /proc/sys/vm/compact_memory
@@ -133,7 +137,9 @@ added=$(( $(pool_size) - before ))
 
 if [ "${added}" -lt "${needed}" ]; then
     echo "${before}" > "${POOL}"
-    abort "Not enough contiguous memory for the hugepages: got ${added} of ${needed} pages of ${page_kib} KiB. Close some programs and try again."
+    abort "Not enough contiguous memory for the hugepages:" \
+        "got ${added} of ${needed} pages of ${page_kib} KiB." \
+        "Close some programs and try again."
 fi
 
 echo "${added}" > "${STATE}"

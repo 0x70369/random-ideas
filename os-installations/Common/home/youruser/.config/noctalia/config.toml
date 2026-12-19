@@ -104,13 +104,13 @@ capsule_thickness = 0.76
 start = ["launcher", "workspaces", "active_window"]
 center = ["clock", "noctalia/world_clock:bar"]
 end = [
-  "media",
-  "tray",
-  "keyboard_layout",
-  "volume",
-  "notifications",
-  "control-center",
-  "session",
+    "media",
+    "tray",
+    "keyboard_layout",
+    "volume",
+    "notifications",
+    "control-center",
+    "session",
 ]
 
 # ==============================================================================

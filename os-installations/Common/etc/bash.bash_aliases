@@ -93,7 +93,8 @@ fi
 # Network
 alias ping="ping -c 7"
 alias test-internet="ping ping.archlinux.org"
-alias reset-network="sudo systemctl restart systemd-resolved.service NetworkManager.service && sudo firewall-cmd --reload"
+alias reset-network="sudo systemctl restart systemd-resolved.service \
+NetworkManager.service && sudo firewall-cmd --reload"
 alias openports="ss -tulpn"
 
 # Power options
@@ -156,7 +157,7 @@ alias which-filetype="xdg-mime query filetype"
 alias c='clear'
 alias e='exit'
 
-# Alias for accessing the Arch Wiki offline in a terminal 
+# Alias for accessing the Arch Wiki offline in a terminal
 # Suggestion by Mental Outlaw: https://www.youtube.com/watch?v=Dg2Lek-xN70&t=324s
 # Requires the "wikiman" and "arch-wiki-docs" packages
 if command_exists wikiman; then
@@ -181,7 +182,9 @@ alias check-command="command -V"
 
 # Count all files (recursively) in the current folder
 # shellcheck disable=SC2154  # t is the alias' own loop variable
-alias count-files='for t in f:files l:links d:directories; do printf "%s %s\n" "$(find . -type "${t%%:*}" | wc -l)" "${t#*:}"; done 2>/dev/null'
+alias count-files='for t in f:files l:links d:directories; do
+    printf "%s %s\n" "$(find . -type "${t%%:*}" | wc -l)" "${t#*:}"
+done 2>/dev/null'
 
 # Aliases for archives
 alias tar="tar -a --acls --selinux --xattrs --totals --checkpoint=.10000"

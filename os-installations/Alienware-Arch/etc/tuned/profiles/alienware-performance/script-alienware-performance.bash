@@ -3,7 +3,7 @@
 # alienware-performance: profile script.
 # The shared code, and why it works this way, is in alienware-common/power-policy.bash.
 #
-# Platform profile "performance" == AWCC Overdrive: fans pinned at max. 
+# Platform profile "performance" == AWCC Overdrive: fans pinned at max.
 # Not worth the ears, so this profile uses "balanced-performance".
 #
 ## https://man.archlinux.org/man/tuned-profiles.7.en

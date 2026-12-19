@@ -80,7 +80,8 @@ session_prop() {
 
 # Print "user uid" for the active, local, non-root Wayland session, if any.
 find_graphical_user() {
-    for session in $(loginctl list-sessions --no-legend 2>/dev/null | awk '{print $1}'); do
+    for session in $(loginctl list-sessions --no-legend 2>/dev/null |
+        awk '{print $1}'); do
         [ "$(session_prop "${session}" Active)" = yes ] || continue
         [ "$(session_prop "${session}" Type)" = wayland ] || continue
         [ "$(session_prop "${session}" Remote)" = no ] || continue
@@ -115,7 +116,8 @@ show_qr() (
         *) log 'Unexpected hotspot credential format.'; exit 1 ;;
     esac
     # Without --escape no, nmcli would backslash-escape ':' and '\' itself.
-    ssid=$(nmcli --escape no -g 802-11-wireless.ssid connection show uuid "${HOTSPOT_UUID}") || exit 1
+    ssid=$(nmcli --escape no -g 802-11-wireless.ssid \
+        connection show uuid "${HOTSPOT_UUID}") || exit 1
 
     # Render into a root-owned directory; root never writes into the user's.
     qr_file=$(mktemp /run/alienware-hotspot-qr.XXXXXXXX) || exit 1
@@ -124,7 +126,8 @@ show_qr() (
 
     # Wi-Fi Alliance format: T:WPA covers WPA2 and WPA3-Personal, and R:1
     # (transition disable) tells the client this network is WPA3-only.
-    printf 'WIFI:T:WPA;R:1;S:%s;P:%s;;' "$(qr_escape "${ssid}")" "$(qr_escape "${password}")" |
+    printf 'WIFI:T:WPA;R:1;S:%s;P:%s;;' \
+        "$(qr_escape "${ssid}")" "$(qr_escape "${password}")" |
         qrencode -s 8 -m 2 -o "${qr_file}" || exit 1
     chown "${uid}" "${qr_file}" || exit 1
 
@@ -166,10 +169,11 @@ reconcile() {
         log 'Could not decrypt the hotspot credential.'
         return 1
     }
-    nmcli -w 60 connection up uuid "${HOTSPOT_UUID}" passwd-file "${secret_file}" || {
+    if ! nmcli -w 60 connection up uuid "${HOTSPOT_UUID}" \
+        passwd-file "${secret_file}"; then
         log 'Could not activate the hotspot.'
         return 1
-    }
+    fi
     show_qr "${secret_file}" || log 'Could not show the Wi-Fi QR code.'
 }
 

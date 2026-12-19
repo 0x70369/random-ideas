@@ -22,7 +22,8 @@ esac
 # xmllint comes with libxml2, a dependency of libvirt. Without it, the drives can't be checked,
 # so refuse to start instead of risking the filesystems.
 if ! command -v xmllint >/dev/null 2>&1; then
-    echo "xmllint not found, can't check ${OBJECT}'s drives. Install libxml2." >&2
+    echo "xmllint not found, can't check ${OBJECT}'s drives." \
+        "Install libxml2." >&2
     exit 1
 fi
 
@@ -43,7 +44,8 @@ old_ifs="${IFS}"
 IFS='
 '
 for drive in ${drives}; do
-    mountpoints=$(lsblk --noheadings --raw --output MOUNTPOINTS -- "${drive}" 2>/dev/null | tr '\n' ' ')
+    mountpoints=$(lsblk --noheadings --raw --output MOUNTPOINTS -- "${drive}" \
+        2>/dev/null | tr '\n' ' ')
 
     case "${mountpoints}" in
         *[![:space:]]*)
@@ -57,5 +59,6 @@ IFS="${old_ifs}"
 set +f
 
 [ -z "${mounted_drives}" ] && exit 0
-echo "These drives are mounted on the host. Unmount them before starting ${OBJECT}:${mounted_drives}" >&2
+echo "These drives are mounted on the host." \
+    "Unmount them before starting ${OBJECT}:${mounted_drives}" >&2
 exit 1

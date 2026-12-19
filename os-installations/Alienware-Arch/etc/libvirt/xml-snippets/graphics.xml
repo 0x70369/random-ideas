@@ -18,13 +18,13 @@
 <!-- Use this if you want hardware video acceleration with PCI passthrough -->
 <!-- https://wiki.archlinux.org/title/Libvirt#EGL_NOT_INITIALIZED:_render_node_init_failed -->
 <graphics type="spice">
-  <listen type="none"/>
-  <image compression="off"/>
-  <jpeg compression="never"/>
-  <zlib compression="never"/>
-  <playback compression="off"/>
-  <gl enable="no"/>
+    <listen type="none"/>
+    <image compression="off"/>
+    <jpeg compression="never"/>
+    <zlib compression="never"/>
+    <playback compression="off"/>
+    <gl enable="no"/>
 </graphics>
 <graphics type="egl-headless">
-  <gl rendernode="/dev/dri/by-path/pci-0000:01:00.0-render"/>
+    <gl rendernode="/dev/dri/by-path/pci-0000:01:00.0-render"/>
 </graphics>

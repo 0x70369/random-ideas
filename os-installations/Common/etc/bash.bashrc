@@ -9,27 +9,28 @@
 
 # Prevent doublesourcing
 if [[ -z "${BASHRCSOURCED}" ]] ; then
-  BASHRCSOURCED="Y"
-  # the check is bash's default value
-  [[ "$PS1" = '\s-\v\$ ' ]] && PS1='[\u@\h \W]\$ '
-  case ${TERM} in
-    Eterm*|alacritty*|aterm*|foot*|gnome*|konsole*|kterm*|putty*|rxvt*|tmux*|xterm*)
-      PROMPT_COMMAND+=('printf "\033]0;%s@%s:%s\007" "${USER}" "${HOSTNAME%%.*}" "${PWD/#$HOME/\~}"')
-      ;;
-    screen*)
-      PROMPT_COMMAND+=('printf "\033_%s@%s:%s\033\\" "${USER}" "${HOSTNAME%%.*}" "${PWD/#$HOME/\~}"')
-      ;;
-  esac
+    BASHRCSOURCED="Y"
+    # the check is bash's default value
+    [[ "$PS1" = '\s-\v\$ ' ]] && PS1='[\u@\h \W]\$ '
+    case ${TERM} in
+        Eterm*|alacritty*|aterm*|foot*|gnome*|konsole*|kterm*|putty*|\
+        rxvt*|tmux*|xterm*)
+            PROMPT_COMMAND+=('printf "\033]0;%s@%s:%s\007" "${USER}" "${HOSTNAME%%.*}" "${PWD/#$HOME/\~}"')
+            ;;
+        screen*)
+            PROMPT_COMMAND+=('printf "\033_%s@%s:%s\033\\" "${USER}" "${HOSTNAME%%.*}" "${PWD/#$HOME/\~}"')
+            ;;
+    esac
 fi
 
 if [[ -r /usr/share/bash-completion/bash_completion ]]; then
-  . /usr/share/bash-completion/bash_completion
+    . /usr/share/bash-completion/bash_completion
 fi
 
 if [[ -r "/etc/bash.bash_aliases" ]]; then
-  . "/etc/bash.bash_aliases"
+    . "/etc/bash.bash_aliases"
 fi
 
 if [[ -r "/usr/share/doc/pkgfile/command-not-found.bash" ]]; then
-  . "/usr/share/doc/pkgfile/command-not-found.bash"
+    . "/usr/share/doc/pkgfile/command-not-found.bash"
 fi
