@@ -5,6 +5,8 @@
 # The same command line as the UKIs, read from /etc/cmdline.d. Run
 # grub-mkconfig after changing it.
 ## https://wiki.archlinux.org/title/Kernel_parameters#GRUB
+# Read by grub-mkconfig, which uses these variables
+# shellcheck disable=SC2034
 GRUB_CMDLINE_LINUX_DEFAULT="$(grep -hv '^[[:space:]]*#' /etc/cmdline.d/*.conf | tr -s '[:space:]' ' ')"
 
 ## https://github.com/shvchk/fallout-grub-theme

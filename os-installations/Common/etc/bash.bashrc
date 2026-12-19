@@ -11,7 +11,10 @@
 if [[ -z "${BASHRCSOURCED}" ]] ; then
     BASHRCSOURCED="Y"
     # the check is bash's default value
-    [[ "$PS1" = '\s-\v\$ ' ]] && PS1='[\u@\h \W]\$ '
+    [[ "${PS1}" = '\s-\v\$ ' ]] && PS1='[\u@\h \W]\$ '
+    # The single quotes are on purpose: PROMPT_COMMAND expands them at each
+    # prompt, not here.
+    # shellcheck disable=SC2016
     case ${TERM} in
         Eterm*|alacritty*|aterm*|foot*|gnome*|konsole*|kterm*|putty*|\
         rxvt*|tmux*|xterm*)
@@ -20,6 +23,7 @@ if [[ -z "${BASHRCSOURCED}" ]] ; then
         screen*)
             PROMPT_COMMAND+=('printf "\033_%s@%s:%s\033\\" "${USER}" "${HOSTNAME%%.*}" "${PWD/#$HOME/\~}"')
             ;;
+        *) ;;
     esac
 fi
 

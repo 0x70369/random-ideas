@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 #
 # Undervolts the NVIDIA GPU: locks its clock range and lifts the voltage-
 # frequency curve per P-state. Any NVML error is raised, so a failure shows
